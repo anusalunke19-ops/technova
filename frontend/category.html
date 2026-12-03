@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Category · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="shop.html">Shop</a><span aria-hidden="true">/</span><span id="crumb-cat">Category</span></nav>
+    <div class="cat-hero">
+      <div><span class="eyebrow" id="cat-eyebrow">Category</span><h1 id="cat-title">Loading…</h1><p id="cat-desc"></p></div>
+      <div class="chip-row" id="cat-switch"></div>
+    </div>
+    <div class="listing">
+      <aside class="filters" id="filters" aria-label="Filters"></aside>
+      <section>
+        <div class="listing-bar">
+          <div class="row"><button class="btn btn-outline btn-sm filter-toggle" id="filter-toggle" type="button">Filters</button><span class="result-count" id="result-count"></span></div>
+          <label class="row"><span class="muted small">Sort</span><select class="select" id="sort" aria-label="Sort products"></select></label>
+        </div>
+        <div class="active-filters" id="active-filters"></div>
+        <div class="product-grid" id="product-grid"></div>
+        <nav class="pager" id="pager" aria-label="Pages"></nav>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/listing.js"></script>
+
+  <script>
+    (async function () {
+      const slug = UI.param('slug') || UI.param('category');
+      if (!slug) { location.replace('shop.html'); return; }
+      try {
+        const data = await API.category(slug);
+        const c = data.category || data;
+        document.title = `${c.category_name} · TECHNOVA`;
+        document.getElementById('cat-title').textContent = c.category_name;
+        document.getElementById('crumb-cat').textContent = c.category_name;
+        document.getElementById('cat-desc').textContent = c.description || '';
+        document.getElementById('cat-eyebrow').textContent = `${c.product_count ?? ''} products`.trim();
+      } catch (err) {
+        if (UI.CATEGORY_NAMES && UI.CATEGORY_NAMES[slug]) {
+          const name = UI.CATEGORY_NAMES[slug];
+          document.title = `${name} · TECHNOVA`;
+          document.getElementById('cat-title').textContent = name;
+          document.getElementById('crumb-cat').textContent = name;
+          document.getElementById('cat-desc').textContent = '';
+          document.getElementById('cat-eyebrow').textContent = 'Category';
+        } else {
+          document.getElementById('cat-title').textContent = 'Category not found';
+          document.getElementById('cat-desc').innerHTML = `${UI.esc(err.message)}. <a class="link" href="shop.html">Browse all products</a>`;
+          document.querySelector('.listing').remove();
+          return;
+        }
+      }
+      document.getElementById('cat-switch').innerHTML = Object.entries(UI.CATEGORY_NAMES).filter(([s]) => s !== slug).slice(0, 4)
+        .map(([s, n]) => `<a class="chip" href="category.html?slug=${s}">${UI.icon(UI.CATEGORY_ICONS[s], 15)}${UI.esc(n)}</a>`).join('');
+      Listing.init({ mode: 'category', fixedCategory: slug });
+    })();
+  </script>
+</body>
+</html>

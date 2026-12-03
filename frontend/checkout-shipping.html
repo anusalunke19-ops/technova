@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shipping · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div class="page-head"><span class="eyebrow">Checkout</span><h1>Shipping details</h1></div>
+    <div id="steps"></div>
+    <div class="checkout-layout">
+      <form class="panel" id="ship-form" novalidate>
+        <h2 class="panel-title">Delivery address</h2>
+        <div class="form-grid">
+          <div class="field span-2"><label for="name">Full name <span class="req">*</span></label><input class="input" id="name" name="name" autocomplete="name" required minlength="2" maxlength="80"><span class="field-error"></span></div>
+          <div class="field"><label for="phone">Mobile number <span class="req">*</span></label><input class="input" id="phone" name="phone" autocomplete="tel" inputmode="numeric" required placeholder="10-digit number" maxlength="14"><span class="field-error"></span></div>
+          <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="120"><span class="field-error"></span></div>
+          <div class="field span-2"><label for="line1">Address line 1 <span class="req">*</span></label><input class="input" id="line1" name="line1" autocomplete="address-line1" required minlength="5" maxlength="200" placeholder="House number, street"><span class="field-error"></span></div>
+          <div class="field span-2"><label for="line2">Address line 2</label><input class="input" id="line2" name="line2" autocomplete="address-line2" maxlength="200" placeholder="Area, landmark (optional)"></div>
+          <div class="field"><label for="city">City <span class="req">*</span></label><input class="input" id="city" name="city" autocomplete="address-level2" required maxlength="100"><span class="field-error"></span></div>
+          <div class="field"><label for="state">State <span class="req">*</span></label><select class="select" id="state" name="state" required autocomplete="address-level1"></select><span class="field-error"></span></div>
+          <div class="field"><label for="pincode">PIN code <span class="req">*</span></label><input class="input" id="pincode" name="pincode" inputmode="numeric" autocomplete="postal-code" required maxlength="6" placeholder="6 digits"><span class="field-error"></span></div>
+          <div class="field"><label>Country</label><input class="input" value="India" disabled></div>
+        </div>
+        <label class="check" style="margin-bottom:8px"><input type="checkbox" id="save-addr" checked> Save this address to my profile</label>
+        <hr class="divider">
+        <h2 class="panel-title">Delivery method</h2>
+        <div id="methods"></div>
+        <div class="row-between" style="margin-top:20px">
+          <a class="link" href="cart.html">Back to cart</a>
+          <button class="btn btn-primary btn-lg" type="submit">Continue to payment</button>
+        </div>
+      </form>
+      <aside class="panel summary" id="summary"></aside>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/checkout.js"></script>
+
+  <script>
+    (async function () {
+      if (!Auth.requireAuth('Sign in to check out')) return;
+      document.getElementById('steps').innerHTML = Checkout.steps(2);
+      const form = document.getElementById('ship-form');
+      const summary = document.getElementById('summary');
+      summary.innerHTML = UI.loading();
+      document.getElementById('state').innerHTML = '<option value="">Select state</option>' + Checkout.STATES.map((s) => `<option>${s}</option>`).join('');
+
+      let cart;
+      try { cart = await Checkout.loadCart(); } catch (err) { summary.innerHTML = UI.emptyState('alert', 'Cart could not load', err.message); return; }
+      if (!cart) return;
+
+      const saved = Checkout.get();
+      let method = saved.deliveryMethod || 'standard';
+      function renderMethods() {
+        const std = Checkout.shippingCost(cart.subtotal, 'standard');
+        document.getElementById('methods').innerHTML = ['standard', 'express'].map((m) => {
+          const cost = Checkout.shippingCost(cart.subtotal, m);
+          return `<label class="option-card ${method === m ? 'selected' : ''}"><input type="radio" name="method" value="${m}" ${method === m ? 'checked' : ''}>
+            <div class="grow"><strong>${Checkout.SHIPPING[m].label}</strong><span>${Checkout.SHIPPING[m].eta}${m === 'standard' && std ? ` · free from ${UI.money(5000)}` : ''}</span></div>
+            <span class="end">${cost ? UI.money(cost) : 'Free'}</span></label>`;
+        }).join('');
+        summary.innerHTML = Checkout.summaryHTML(cart, method);
+      }
+      document.getElementById('methods').addEventListener('change', (e) => { if (e.target.name === 'method') { method = e.target.value; renderMethods(); } });
+      renderMethods();
+
+      // Prefill: last address in this checkout, else the profile in PostgreSQL
+      const fill = (a) => Object.entries(a).forEach(([k, v]) => { const el = form.elements[k]; if (el && v && !el.value) el.value = v; });
+      if (saved.address) fill(saved.address);
+      try {
+        const { customer: c } = await API.profile();
+        fill({ name: c.name, phone: c.phone, email: c.email, line1: c.address, city: c.city, state: c.state, pincode: c.zip_code });
+      } catch (e) { /* the customer can type the address */ }
+
+      const rules = {
+        name: (v) => (v.length >= 2 ? '' : 'Enter the full name'),
+        phone: (v) => (/^(\+?91[\s-]?)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, '')) ? '' : 'Enter a valid 10-digit Indian mobile number'),
+        email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Enter a valid email'),
+        line1: (v) => (v.length >= 5 ? '' : 'Enter at least 5 characters'),
+        city: (v) => (v ? '' : 'Enter the city'),
+        state: (v) => (v ? '' : 'Select the state'),
+        pincode: (v) => (/^[1-9]\d{5}$/.test(v) ? '' : 'Enter a valid 6-digit PIN code'),
+      };
+      function validate() {
+        let ok = true;
+        Object.entries(rules).forEach(([k, fn]) => {
+          const el = form.elements[k];
+          const msg = fn(el.value.trim());
+          el.classList.toggle('invalid', Boolean(msg));
+          const err = el.parentElement.querySelector('.field-error');
+          if (err) err.textContent = msg;
+          if (msg && ok) { el.focus(); ok = false; }
+        });
+        return ok;
+      }
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!validate()) return;
+        const v = (k) => form.elements[k].value.trim();
+        const address = { name: v('name'), phone: v('phone'), email: v('email'), line1: v('line1'), line2: v('line2'), city: v('city'), state: v('state'), pincode: v('pincode') };
+        const btn = form.querySelector('button[type="submit"]');
+        UI.setLoading(btn, true);
+        if (document.getElementById('save-addr').checked) {
+          try {
+            await API.updateProfile({ name: address.name, phone: address.phone, address: [address.line1, address.line2].filter(Boolean).join(', '), city: address.city, state: address.state, zip_code: address.pincode, country: 'India' });
+          } catch (err) { UI.toast(`Address not saved to profile: ${err.message}`, 'warning'); }
+        }
+        Checkout.save({ address, deliveryMethod: method });
+        location.href = 'checkout-payment.html';
+      });
+    })();
+  </script>
+</body>
+</html>

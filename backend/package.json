@@ -1,0 +1,40 @@
+{
+  "name": "technova-backend",
+  "version": "1.0.0",
+  "description": "TECHNOVA hybrid e-commerce backend (MongoDB catalogue + PostgreSQL transactions + Razorpay Test Mode)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "db:init": "node seeds/seedPostgres.js",
+    "catalogue:images": "node seeds/fetchProductImages.js",
+    "catalogue:generate": "node seeds/generateCatalogueExcel.js",
+    "catalogue:import": "node seeds/importProducts.js",
+    "setup": "node seeds/seedPostgres.js && node seeds/importProducts.js",
+    "seed:mongo": "node seeds/importProducts.js",
+    "seed:postgres": "node seeds/seedPostgres.js",
+    "seed:all": "node seeds/seedPostgres.js && node seeds/importProducts.js",
+    "admin:grant": "node seeds/createAdmin.js",
+    "migrate:json-customers": "node seeds/migrateJsonCustomers.js",
+    "test": "node tests/api.test.js",
+    "test:browser": "node tests/browser.e2e.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-validator": "^7.0.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.0.3",
+    "pg": "^8.11.3",
+    "razorpay": "^2.9.8",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Search</span></nav>
+    <div class="cat-hero">
+      <div><span class="eyebrow">Search results</span><h1 id="search-title">Search</h1><p id="search-sub">Search by product name, brand or category.</p></div>
+      <form class="row" id="search-form" role="search" style="min-width:min(420px,100%)">
+        <input class="input" type="search" name="q" id="q" placeholder="For example: gaming laptop, iPhone, 4K camera" maxlength="100" aria-label="Search">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+    </div>
+    <div id="search-empty" class="hide"></div>
+    <div class="listing">
+      <aside class="filters" id="filters" aria-label="Filters"></aside>
+      <section>
+        <div class="listing-bar">
+          <div class="row"><button class="btn btn-outline btn-sm filter-toggle" id="filter-toggle" type="button">Filters</button><span class="result-count" id="result-count"></span></div>
+          <label class="row"><span class="muted small">Sort</span><select class="select" id="sort" aria-label="Sort products"></select></label>
+        </div>
+        <div class="active-filters" id="active-filters"></div>
+        <div class="product-grid" id="product-grid"></div>
+        <nav class="pager" id="pager" aria-label="Pages"></nav>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/listing.js"></script>
+
+  <script>
+    (function () {
+      const q = (UI.param('q') || '').trim();
+      const input = document.getElementById('q');
+      input.value = q;
+      document.getElementById('search-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = input.value.trim();
+        if (v) location.href = `search.html?q=${encodeURIComponent(v)}`;
+      });
+      if (!q) {
+        document.querySelector('.listing').remove();
+        const box = document.getElementById('search-empty');
+        box.classList.remove('hide');
+        box.innerHTML = UI.emptyState('search', 'Type a search word', 'Try a brand, a model or a category.',
+          `<div class="chip-row" style="justify-content:center">${['iPhone', 'gaming laptop', 'noise cancelling', 'mirrorless camera', 'PlayStation', 'SSD'].map((s) => `<a class="chip" href="search.html?q=${encodeURIComponent(s)}">${s}</a>`).join('')}</div>`);
+        input.focus();
+        return;
+      }
+      document.title = `“${q}” · TECHNOVA`;
+      document.getElementById('search-title').textContent = `“${q}”`;
+      Listing.init({ mode: 'search', onResult: (d) => { document.getElementById('search-sub').textContent = d.total ? `${d.total} matching products` : 'No product matches every word. Try fewer words.'; } });
+    })();
+  </script>
+</body>
+</html>

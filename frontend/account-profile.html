@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My profile · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div class="page-head"><span class="eyebrow">My account</span><h1 id="hello">Profile</h1></div>
+    <div class="account-layout">
+      <nav class="account-nav" aria-label="Account">
+        <a href="account-profile.html" class="active">Profile</a>
+        <a href="account-orders.html" >Orders and payments</a>
+        <a href="wishlist.html">Wishlist</a>
+        <a href="cart.html">Cart</a>
+        <a href="help.html">Help</a>
+        <button type="button" onclick="Auth.logout()">Sign out</button>
+      </nav>
+      <section>
+        <div class="stat-row" id="stats"></div>
+        <form class="panel" id="profile-form" novalidate>
+          <h2 class="panel-title">Personal details and address</h2>
+          <div class="form-grid">
+            <div class="field"><label for="name">Full name <span class="req">*</span></label><input class="input" id="name" name="name" required minlength="2" maxlength="80"></div>
+            <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" disabled><span class="field-hint">The email is your login. It cannot change.</span></div>
+            <div class="field"><label for="phone">Mobile number</label><input class="input" id="phone" name="phone" inputmode="numeric" maxlength="14" placeholder="10-digit number"></div>
+            <div class="field"><label for="country">Country</label><input class="input" id="country" name="country" value="India" maxlength="100"></div>
+            <div class="field span-2"><label for="address">Address</label><input class="input" id="address" name="address" maxlength="500"></div>
+            <div class="field"><label for="city">City</label><input class="input" id="city" name="city" maxlength="100"></div>
+            <div class="field"><label for="state">State</label><select class="select" id="state" name="state"></select></div>
+            <div class="field"><label for="zip_code">PIN code</label><input class="input" id="zip_code" name="zip_code" inputmode="numeric" maxlength="6"></div>
+          </div>
+          <button class="btn btn-primary" type="submit">Save changes</button>
+        </form>
+        <form class="panel" id="password-form" style="margin-top:16px" novalidate>
+          <h2 class="panel-title">Change password</h2>
+          <div class="form-grid">
+            <div class="field span-2"><label for="cur">Current password</label><input class="input" id="cur" name="currentPassword" type="password" autocomplete="current-password" required></div>
+            <div class="field"><label for="np">New password</label><input class="input" id="np" name="newPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="72"><span class="field-hint">At least 8 characters with a letter and a number.</span></div>
+            <div class="field"><label for="cp">Confirm new password</label><input class="input" id="cp" name="confirmPassword" type="password" autocomplete="new-password" required></div>
+          </div>
+          <button class="btn btn-outline" type="submit">Update password</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/checkout.js"></script>
+
+  <script>
+    (async function () {
+      if (!Auth.requireAuth('Sign in to see your profile')) return;
+      const form = document.getElementById('profile-form');
+      document.getElementById('state').innerHTML = '<option value="">Select state</option>' + Checkout.STATES.map((s) => `<option>${s}</option>`).join('');
+      try {
+        const { customer: c } = await API.profile();
+        document.getElementById('hello').textContent = `Hello, ${c.name.split(' ')[0]}`;
+        ['name', 'email', 'phone', 'address', 'city', 'state', 'zip_code', 'country'].forEach((k) => { if (c[k]) form.elements[k].value = c[k]; });
+        document.getElementById('stats').innerHTML = `
+          <div class="stat"><span>Orders</span><strong>${c.order_count}</strong></div>
+          <div class="stat"><span>Total paid</span><strong>${UI.money(c.total_spent)}</strong></div>
+          <div class="stat"><span>Member since</span><strong>${UI.date(c.created_at)}</strong></div>`;
+      } catch (err) { UI.toast(err.message, 'error'); }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const body = {};
+        ['name', 'phone', 'address', 'city', 'state', 'zip_code', 'country'].forEach((k) => { body[k] = form.elements[k].value.trim(); });
+        UI.setLoading(btn, true);
+        try {
+          const r = await API.updateProfile(body);
+          const u = Auth.getUser() || {};
+          Auth.setSession(Auth.getToken(), { ...u, name: r.customer.name, phone: r.customer.phone });
+          UI.toast('Profile saved', 'success');
+        } catch (err) { UI.toast(err.message, 'error'); }
+        UI.setLoading(btn, false);
+      });
+
+      const pw = document.getElementById('password-form');
+      pw.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = Object.fromEntries(new FormData(pw));
+        if (f.newPassword !== f.confirmPassword) { UI.toast('The new passwords do not match', 'error'); return; }
+        const btn = pw.querySelector('button[type="submit"]');
+        UI.setLoading(btn, true);
+        try { await API.changePassword(f); pw.reset(); UI.toast('Password changed', 'success'); }
+        catch (err) { UI.toast(err.message, 'error'); }
+        UI.setLoading(btn, false);
+      });
+    })();
+  </script>
+</body>
+</html>

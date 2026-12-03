@@ -1,0 +1,555 @@
+{
+  "TECH-SP-001": {
+    "file": "TECH-SP-001.jpg",
+    "source_file": "File:IPhone 15 Pro and Pro Max in Apple Store - 1.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:IPhone_15_Pro_and_Pro_Max_in_Apple_Store_-_1.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 215748
+  },
+  "TECH-SP-002": {
+    "file": "TECH-SP-002.jpg",
+    "source_file": "File:Apple iPhone 15 Pro.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Apple_iPhone_15_Pro.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 72801
+  },
+  "TECH-SP-003": {
+    "file": "TECH-SP-003.jpg",
+    "source_file": "File:IPhone 15 and 15 Plus in Apple Store - 2.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:IPhone_15_and_15_Plus_in_Apple_Store_-_2.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 161037
+  },
+  "TECH-SP-011": {
+    "file": "TECH-SP-011.jpg",
+    "source_file": "File:Samsung_Galaxy_S24,_Sperrbildschirm.JPG",
+    "source_page": "https://en.wikipedia.org/wiki/Samsung_Galaxy_S24",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 202064
+  },
+  "TECH-SP-012": {
+    "file": "TECH-SP-012.jpg",
+    "source_file": "File:Samsung_Galaxy_Fold_5.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Samsung_Galaxy_Z_Fold_5",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 161551
+  },
+  "TECH-SP-013": {
+    "file": "TECH-SP-013.jpg",
+    "source_file": "File:Samsung-Galaxy-Z-Flip-5_vonkajsi-displej.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Samsung_Galaxy_Z_Flip_5",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 100262
+  },
+  "TECH-SP-015": {
+    "file": "TECH-SP-015.jpg",
+    "source_file": "File:Samsung_Galaxy_A55_5G_2024.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Samsung_Galaxy_A55_5G",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 158234
+  },
+  "TECH-SP-016": {
+    "file": "TECH-SP-016.jpg",
+    "source_file": "File:Samsung_Galaxy_A35_5G_2024_(1).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Samsung_Galaxy_A35_5G",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 138934
+  },
+  "TECH-SP-024": {
+    "file": "TECH-SP-024.jpg",
+    "source_file": "File:OnePlus Open.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:OnePlus_Open.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 224463
+  },
+  "TECH-SP-034": {
+    "file": "TECH-SP-034.jpg",
+    "source_file": "File:Motorola razr 40 ultra - 3.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Motorola_razr_40_ultra_-_3.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 245161
+  },
+  "TECH-SP-038": {
+    "file": "TECH-SP-038.jpg",
+    "source_file": "File:OPPO Find N3 Flip（2024年2月20日）.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:OPPO_Find_N3_Flip%EF%BC%882024%E5%B9%B42%E6%9C%8820%E6%97%A5%EF%BC%89.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 188335
+  },
+  "TECH-LP-004": {
+    "file": "TECH-LP-004.jpg",
+    "source_file": "File:M3_Macbook_Pro_14_inch_Space_Grey_model_(cropped).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/MacBook_Pro_(Apple_silicon)",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 149767
+  },
+  "TECH-LP-015": {
+    "file": "TECH-LP-015.jpg",
+    "source_file": "File:15.6\" Ноутбук HP Laptop 15s-eq1319ur чёрный.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:15.6%22_%D0%9D%D0%BE%D1%83%D1%82%D0%B1%D1%83%D0%BA_HP_Laptop_15s-eq1319ur_%D1%87%D1%91%D1%80%D0%BD%D1%8B%D0%B9.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 137633
+  },
+  "TECH-LP-029": {
+    "file": "TECH-LP-029.jpg",
+    "source_file": "File:Acer Nitro V 15 2026-08-15 gaming laptop 02.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Acer_Nitro_V_15_2026-08-15_gaming_laptop_02.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 132650
+  },
+  "TECH-TB-001": {
+    "file": "TECH-TB-001.png",
+    "source_file": "File:IPad_10.png",
+    "source_page": "https://en.wikipedia.org/wiki/IPad_(10th_generation)",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 37001
+  },
+  "TECH-TB-002": {
+    "file": "TECH-TB-002.png",
+    "source_file": "File:IPad_10.2‑inch.png",
+    "source_page": "https://en.wikipedia.org/wiki/IPad_(9th_generation)",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 73370
+  },
+  "TECH-TB-004": {
+    "file": "TECH-TB-004.jpg",
+    "source_file": "File:About_iPad_Air_13-inch_(M2).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/IPad_Air_(M2)",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 176212
+  },
+  "TECH-TB-007": {
+    "file": "TECH-TB-007.jpg",
+    "source_file": "File:IPad_Pro_13-inch_backside.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/IPad_Pro_(M4)",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 124154
+  },
+  "TECH-TB-008": {
+    "file": "TECH-TB-008.jpg",
+    "source_file": "File:IPad_Mini_6_in_hand.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/IPad_Mini_(6th_generation)",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 289148
+  },
+  "TECH-TB-015": {
+    "file": "TECH-TB-015.jpg",
+    "source_file": "File:Xiaomi_Pad_6_display.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Xiaomi_Pad_6",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 223484
+  },
+  "TECH-TB-016": {
+    "file": "TECH-TB-016.jpg",
+    "source_file": "File:Redmi Pad Pro.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Redmi_Pad_Pro.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 112030
+  },
+  "TECH-TB-026": {
+    "file": "TECH-TB-026.jpg",
+    "source_file": "File:Surface_Pro_9_in_Sapphire_colour.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Surface_Pro_9",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 191251
+  },
+  "TECH-TB-027": {
+    "file": "TECH-TB-027.jpg",
+    "source_file": "File:Google Pixel Tablet, shown in Shibuya Stream.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Google_Pixel_Tablet,_shown_in_Shibuya_Stream.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 91899
+  },
+  "TECH-HP-008": {
+    "file": "TECH-HP-008.jpg",
+    "source_file": "File:Apple_airpods_max_1.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/AirPods_Max",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 67316
+  },
+  "TECH-HP-010": {
+    "file": "TECH-HP-010.jpg",
+    "source_file": "File:Bose QuietComfort Ultra Earbuds - 2.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_Ultra_Earbuds_-_2.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 95030
+  },
+  "TECH-HP-018": {
+    "file": "TECH-HP-018.jpg",
+    "source_file": "File:Samsung Galaxy Buds2 Pro (Graphite).jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Buds2_Pro_(Graphite).jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 18683
+  },
+  "TECH-HP-028": {
+    "file": "TECH-HP-028.jpg",
+    "source_file": "File:Jabra Elite 8 Active - 2.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Jabra_Elite_8_Active_-_2.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 122652
+  },
+  "TECH-SW-002": {
+    "file": "TECH-SW-002.jpg",
+    "source_file": "File:Apple_Watch_Series_10.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Apple_Watch",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 219419
+  },
+  "TECH-SW-005": {
+    "file": "TECH-SW-005.jpg",
+    "source_file": "File:Samsung_Galaxy_Watch_6.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Samsung_Galaxy_Watch_6",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 85051
+  },
+  "TECH-SW-010": {
+    "file": "TECH-SW-010.jpg",
+    "source_file": "File:Google_Pixel_Watch_2,_shown_in_Shibuya_Stream.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Pixel_Watch_2",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 145992
+  },
+  "TECH-SW-011": {
+    "file": "TECH-SW-011.jpg",
+    "source_file": "File:Garmin Venu 3 (a).JPG",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Garmin_Venu_3_(a).JPG",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 140522
+  },
+  "TECH-SW-012": {
+    "file": "TECH-SW-012.jpg",
+    "source_file": "File:Forerunner 265.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Forerunner_265.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 164182
+  },
+  "TECH-SW-013": {
+    "file": "TECH-SW-013.jpg",
+    "source_file": "File:Garmin Forerunner 965.jpeg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Garmin_Forerunner_965.jpeg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 224345
+  },
+  "TECH-CM-001": {
+    "file": "TECH-CM-001.jpg",
+    "source_file": "File:Sony_A7_IV_(ILCE-7M4)_-_by_Henry_Söderlund_(51739988735).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Sony_%CE%B17_IV",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 77662
+  },
+  "TECH-CM-004": {
+    "file": "TECH-CM-004.jpg",
+    "source_file": "File:2022-02-17_Sony_alpha_6400_IMG20220217210008.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Sony_%CE%B16400",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 160756
+  },
+  "TECH-CM-005": {
+    "file": "TECH-CM-005.jpg",
+    "source_file": "File:Sony_A6700_by_Henry_Söderlund.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Sony_%CE%B16700",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 78706
+  },
+  "TECH-CM-006": {
+    "file": "TECH-CM-006.jpg",
+    "source_file": "File:Sony_ZV-E10_with_Sony_E_16-50mm_F3.5-5.6_OSS_PZ_-_by_Henry_Söderlund_(51375243603).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Sony_ZV-E10",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 92949
+  },
+  "TECH-CM-007": {
+    "file": "TECH-CM-007.jpg",
+    "source_file": "File:Sony_ZV-1_(50009804078).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Sony_ZV-1",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 81752
+  },
+  "TECH-CM-011": {
+    "file": "TECH-CM-011.jpg",
+    "source_file": "File:Canon_EOS_R5_(cropped).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Canon_EOS_R5",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 175431
+  },
+  "TECH-CM-012": {
+    "file": "TECH-CM-012.jpg",
+    "source_file": "File:Canon_EOS_R50_(52694437103).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Canon_EOS_R50",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 73411
+  },
+  "TECH-CM-013": {
+    "file": "TECH-CM-013.jpg",
+    "source_file": "File:Canon_EOS_R10.tif",
+    "source_page": "https://en.wikipedia.org/wiki/Canon_EOS_R10",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 91060
+  },
+  "TECH-CM-014": {
+    "file": "TECH-CM-014.jpg",
+    "source_file": "File:Canon_EOS_R100_by_Henry_Söderlund.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Canon_EOS_R100",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 53552
+  },
+  "TECH-CM-015": {
+    "file": "TECH-CM-015.jpg",
+    "source_file": "File:The_Canon_EOS_Rebel_T7_(2000D)_Sitting_on_a_Park_Bench_3_(cropped).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Canon_EOS_2000D",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 184219
+  },
+  "TECH-CM-016": {
+    "file": "TECH-CM-016.jpg",
+    "source_file": "File:Canon_EOS_Kiss_X10_11_May_2019a.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Canon_EOS_250D",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 236016
+  },
+  "TECH-CM-018": {
+    "file": "TECH-CM-018.jpg",
+    "source_file": "File:Nikon_Z_8_27_may_2023c.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Nikon_Z8",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 143311
+  },
+  "TECH-CM-019": {
+    "file": "TECH-CM-019.jpg",
+    "source_file": "File:Nikon Z6III 13 jul 2024a.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Nikon_Z6III_13_jul_2024a.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 182271
+  },
+  "TECH-CM-020": {
+    "file": "TECH-CM-020.jpg",
+    "source_file": "File:Nikon_Z_f_8_nov_2023a.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Nikon_Zf",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 196723
+  },
+  "TECH-CM-023": {
+    "file": "TECH-CM-023.jpg",
+    "source_file": "File:Nikon_D7500_(retouched).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Nikon_D7500",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 134235
+  },
+  "TECH-CM-024": {
+    "file": "TECH-CM-024.jpg",
+    "source_file": "File:Fujifilm_X-T5_4_nov_2022a.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Fujifilm_X-T5",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 149946
+  },
+  "TECH-CA-014": {
+    "file": "TECH-CA-014.jpg",
+    "source_file": "File:Magic_Trackpad_2.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Magic_Trackpad",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 67692
+  },
+  "TECH-CA-017": {
+    "file": "TECH-CA-017.jpg",
+    "source_file": "File:SAMSUNG M.2 NVMe SSD 990 PRO 4TB.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:SAMSUNG_M.2_NVMe_SSD_990_PRO_4TB.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 103784
+  },
+  "TECH-CA-021": {
+    "file": "TECH-CA-021.jpg",
+    "source_file": "File:SanDisk Extreme Portable SSD 1 TB - rear view.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:SanDisk_Extreme_Portable_SSD_1_TB_-_rear_view.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 225133
+  },
+  "TECH-GM-006": {
+    "file": "TECH-GM-006.png",
+    "source_file": "File:PSVR2_(Non-Stereoscopic).png",
+    "source_page": "https://en.wikipedia.org/wiki/PlayStation_VR2",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 343888
+  },
+  "TECH-GM-007": {
+    "file": "TECH-GM-007.jpg",
+    "source_file": "File:PlayStation_Portal.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/PlayStation_Portal",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 41353
+  },
+  "TECH-GM-012": {
+    "file": "TECH-GM-012.png",
+    "source_file": "File:Nintendo Switch – OLED-Modell mit gedockter Konsole 20230506 HOF01624 RAW-Export.png",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_%E2%80%93_OLED-Modell_mit_gedockter_Konsole_20230506_HOF01624_RAW-Export.png",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 265092
+  },
+  "TECH-GM-015": {
+    "file": "TECH-GM-015.jpg",
+    "source_file": "File:ROG_ALLY_-_11.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Asus_ROG_Ally",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 189308
+  },
+  "TECH-GM-016": {
+    "file": "TECH-GM-016.jpg",
+    "source_file": "File:Lenovo_Legion_Go.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Lenovo_Legion_Go",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 129932
+  },
+  "TECH-GM-017": {
+    "file": "TECH-GM-017.jpg",
+    "source_file": "File:Meta_Quest_3_display_unit.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Meta_Quest_3",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 86864
+  },
+  "TECH-SP-008": {
+    "file": "TECH-SP-008.jpg",
+    "source_file": "File:IPhone SE 3rd Gen.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:IPhone_SE_3rd_Gen.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 219710
+  },
+  "TECH-SP-031": {
+    "file": "TECH-SP-031.png",
+    "source_file": "File:Nothing_phone_(2)_(Booredatwork.com)_013.png",
+    "source_page": "https://en.wikipedia.org/wiki/Nothing_Phone_2",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 549153
+  },
+  "TECH-SP-040": {
+    "file": "TECH-SP-040.jpg",
+    "source_file": "File:ROG_Phone_8_Pro_Edition_sample_20240127.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/ROG_Phone_8",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 159367
+  },
+  "TECH-LP-022": {
+    "file": "TECH-LP-022.jpg",
+    "source_file": "File:ASUS ROG Zephyrus 2026-08-15 G14.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:ASUS_ROG_Zephyrus_2026-08-15_G14.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 164807
+  },
+  "TECH-TB-009": {
+    "file": "TECH-TB-009.png",
+    "source_file": "File:Samsung_Galaxy_Tab_S9.png",
+    "source_page": "https://en.wikipedia.org/wiki/Samsung_Galaxy_Tab_S9",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 687577
+  },
+  "TECH-SW-015": {
+    "file": "TECH-SW-015.png",
+    "source_file": "File:Garmin Instinct 2 Solar Smartwatch Fitness tracker activity.png",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Garmin_Instinct_2_Solar_Smartwatch_Fitness_tracker_activity.png",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 936376
+  },
+  "TECH-CM-009": {
+    "file": "TECH-CM-009.jpg",
+    "source_file": "File:Canon_EOS_R8_27_may_2023c.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Canon_EOS_R8",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 152201
+  },
+  "TECH-CM-010": {
+    "file": "TECH-CM-010.jpg",
+    "source_file": "File:Canon_EOS_R6_Mark_II_-_by_Henry_Söderlund_(52546794891).jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Canon_EOS_R6_Mark_II",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 71993
+  },
+  "TECH-CM-021": {
+    "file": "TECH-CM-021.png",
+    "source_file": "File:Nikon_Z_5_w_Nikkor_50mm_f1.8S_transparent_fond.png",
+    "source_page": "https://en.wikipedia.org/wiki/Nikon_Z5",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 2261026
+  },
+  "TECH-CM-022": {
+    "file": "TECH-CM-022.jpg",
+    "source_file": "File:Nikon_Z_50_0.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Nikon_Z50",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 95537
+  },
+  "TECH-CA-001": {
+    "file": "TECH-CA-001.jpg",
+    "source_file": "File:Logitech MX Master 3S HS12.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Logitech_MX_Master_3S_HS12.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 50510
+  },
+  "TECH-CA-013": {
+    "file": "TECH-CA-013.jpg",
+    "source_file": "File:Magic_Mouse.jpg",
+    "source_page": "https://en.wikipedia.org/wiki/Magic_Mouse",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 46855
+  },
+  "TECH-GM-004": {
+    "file": "TECH-GM-004.png",
+    "source_file": "File:Playstation DualSense Controller.png",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Playstation_DualSense_Controller.png",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 400163
+  },
+  "TECH-GM-005": {
+    "file": "TECH-GM-005.jpg",
+    "source_file": "File:DualSense Edge Controller.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:DualSense_Edge_Controller.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 64528
+  },
+  "TECH-GM-013": {
+    "file": "TECH-GM-013.png",
+    "source_file": "File:Nintendo Switch Lite representation.png",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_Lite_representation.png",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 315978
+  },
+  "TECH-GM-014": {
+    "file": "TECH-GM-014.jpg",
+    "source_file": "File:Nintendo-Switch-Pro-Controller-FL.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Nintendo-Switch-Pro-Controller-FL.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 57879
+  },
+  "TECH-SP-004": {
+    "file": "TECH-SP-004.jpg",
+    "source_file": "File:Apple iPhone 15 Pink (November 1, 2024).jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Apple_iPhone_15_Pink_(November_1,_2024).jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 184240
+  },
+  "TECH-SP-026": {
+    "file": "TECH-SP-026.jpg",
+    "source_file": "File:Xiaomi 14 (July 10, 2026).jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Xiaomi_14_(July_10,_2026).jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 172924
+  },
+  "TECH-TB-019": {
+    "file": "TECH-TB-019.jpg",
+    "source_file": "File:OnePlusPad2.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:OnePlusPad2.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 131205
+  },
+  "TECH-CM-026": {
+    "file": "TECH-CM-026.jpg",
+    "source_file": "File:Fujifilm X100VI 25 may 2024b.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Fujifilm_X100VI_25_may_2024b.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 107957
+  },
+  "TECH-CA-012": {
+    "file": "TECH-CA-012.jpg",
+    "source_file": "File:Magic Keyboard Black and Touch ID model.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Magic_Keyboard_Black_and_Touch_ID_model.jpg",
+    "licence": "See source page on Wikimedia Commons (free licence)",
+    "bytes": 166748
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop all products · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Shop</span></nav>
+    <div class="cat-hero">
+      <div><span class="eyebrow">Full catalogue</span><h1>All products</h1><p>Filter by category, brand, price, rating and stock.</p></div>
+    </div>
+    <div class="listing">
+      <aside class="filters" id="filters" aria-label="Filters"></aside>
+      <section>
+        <div class="listing-bar">
+          <div class="row"><button class="btn btn-outline btn-sm filter-toggle" id="filter-toggle" type="button">Filters</button><span class="result-count" id="result-count"></span></div>
+          <label class="row"><span class="muted small">Sort</span><select class="select" id="sort" aria-label="Sort products"></select></label>
+        </div>
+        <div class="active-filters" id="active-filters"></div>
+        <div class="product-grid" id="product-grid"></div>
+        <nav class="pager" id="pager" aria-label="Pages"></nav>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/listing.js"></script>
+
+  <script>Listing.init({ mode: 'shop' });</script>
+</body>
+</html>

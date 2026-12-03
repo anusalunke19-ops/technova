@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TECHNOVA · Technology store</title>
+  <meta name="description" content="Smartphones, laptops, tablets, audio, wearables, cameras, accessories and gaming. Prices in INR.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <span class="eyebrow">8 categories · <span id="hero-count">—</span> products</span>
+          <h1>Real specs.<br>Real stock.<br><em>No guesswork.</em></h1>
+          <p class="hero-lead">Compare phones, laptops, cameras and more side by side. Every specification comes from the catalogue database, and every stock level comes from live inventory.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="shop.html">Shop all products</a>
+            <a class="btn btn-outline btn-lg" href="compare.html">Compare products</a>
+          </div>
+          <div class="hero-meta">
+            <div><strong>₹0</strong>delivery from ₹5,000</div>
+            <div><strong>2–4</strong>products per comparison</div>
+            <div><strong>UPI · Cards</strong>through Razorpay</div>
+          </div>
+        </div>
+        <div id="hero-card"><div class="skeleton" style="height:420px;border-radius:16px"></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="sec-head">
+          <div><span class="eyebrow">Browse</span><h2>Shop by category</h2></div>
+          <a class="sec-link" href="shop.html">All products <span id="i-arrow1"></span></a>
+        </div>
+        <div class="cat-grid" id="cat-grid"></div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="sec-head">
+          <div><span class="eyebrow">Picked from the catalogue</span><h2 id="sec-title">Featured</h2><p id="sec-sub"></p></div>
+          <div class="tabs" role="tablist" id="home-tabs">
+            <button class="tab active" data-sec="featured" role="tab">Featured</button>
+            <button class="tab" data-sec="new_arrivals" role="tab">New arrivals</button>
+            <button class="tab" data-sec="best_sellers" role="tab">Best sellers</button>
+            <button class="tab" data-sec="trending" role="tab">Trending</button>
+            <button class="tab" data-sec="deals" role="tab">Top deals</button>
+          </div>
+        </div>
+        <div class="product-grid cols-4" id="home-grid"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container banner-row">
+        <div class="banner">
+          <svg class="banner-art" viewBox="0 0 24 24" fill="none" stroke="#C7F464" stroke-width="1"><path d="M8 3v18M16 3v18M3 8h5M16 16h5M3 16h5M16 8h5"/></svg>
+          <span class="eyebrow">Compare</span>
+          <h3>Put up to four models side by side</h3>
+          <p>Pick products from one category. The table marks every row where the specs differ.</p>
+          <div><a class="btn btn-outline" href="compare.html">Open comparison</a></div>
+        </div>
+        <div class="banner lime">
+          <svg class="banner-art" viewBox="0 0 24 24" fill="none" stroke="#12140c" stroke-width="1"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span class="eyebrow">Secure checkout</span>
+          <h3>Pay with UPI, cards or net banking</h3>
+          <p>Razorpay runs the payment. TECHNOVA never sees or stores your card number.</p>
+          <div><a class="btn" href="help.html#faq">How payment works</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="sec-head">
+          <div><span class="eyebrow">Price drops</span><h2>Top deals right now</h2><p>Sorted by discount from the launch price.</p></div>
+          <a class="sec-link" href="shop.html?sort=price_asc">See more</a>
+        </div>
+        <div class="rail" id="deals-rail"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container trust-row" id="trust-row"></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    (async function () {
+      const SECTIONS = {
+        featured: ['Featured', 'Products the store team marks as featured.'],
+        new_arrivals: ['New arrivals', 'The most recent launch years in the catalogue.'],
+        best_sellers: ['Best sellers', 'Ranked by units in paid orders.'],
+        trending: ['Trending', 'Most added to carts and wishlists in the last 30 days.'],
+        deals: ['Top deals', 'Largest discount from the launch price.'],
+      };
+      const EMPTY = {
+        best_sellers: 'No paid orders yet. This list fills automatically when customers complete payments.',
+        trending: 'No cart or wishlist activity in the last 30 days yet.',
+      };
+      document.getElementById('i-arrow1').innerHTML = UI.icon('arrowRight', 16);
+      document.getElementById('trust-row').innerHTML = [
+        ['truck', 'Free standard delivery', `On orders of ${UI.money(5000)} or more. Express: ${UI.money(199)}.`],
+        ['shield', 'Verified payments', 'The server checks every Razorpay signature before it confirms an order.'],
+        ['box', 'Live stock', 'Stock is reserved for 30 minutes while you pay.'],
+        ['refresh', 'Easy returns', '30-day return policy on most items. Start a return from the help page.'],
+      ].map(([i, t, s]) => `<div>${UI.icon(i, 24)}<div><strong>${t}</strong><span>${s}</span></div></div>`).join('');
+
+      const grid = document.getElementById('home-grid');
+      const rail = document.getElementById('deals-rail');
+      UI.bindCards(grid);
+      UI.bindCards(rail);
+
+      function renderCategories(cats) {
+        document.getElementById('cat-grid').innerHTML = cats.map((c) => `
+          <a class="cat-card" href="category.html?slug=${encodeURIComponent(c.slug)}">
+            <span class="arrow">${UI.icon('arrowUpRight', 18)}</span>
+            <span class="cat-ico">${UI.icon(UI.CATEGORY_ICONS[c.slug] || 'box', 22)}</span>
+            <div><h3>${UI.esc(c.category_name || UI.CATEGORY_NAMES[c.slug] || c.slug)}</h3><span>${c.product_count != null ? `${c.product_count} products` : 'Explore items'}</span></div>
+          </a>`).join('');
+      }
+
+      function renderFallbackCategories() {
+        const defaultCats = Object.entries(UI.CATEGORY_NAMES).map(([slug, name]) => ({
+          slug,
+          category_name: name,
+        }));
+        renderCategories(defaultCats);
+      }
+
+      // Categories with live product counts from MongoDB
+      API.categories().then(({ categories }) => {
+        if (categories && categories.length > 0) {
+          const total = categories.reduce((s, c) => s + (c.product_count || 0), 0);
+          document.getElementById('hero-count').textContent = total;
+          renderCategories(categories);
+        } else {
+          renderFallbackCategories();
+        }
+      }).catch((err) => {
+        console.warn('Could not load categories from backend:', err.message);
+        renderFallbackCategories();
+      });
+
+      let home;
+      try {
+        home = await API.home();
+      } catch (err) {
+        grid.innerHTML = UI.emptyState('alert', 'Products could not load', err.message, '<button class="btn btn-outline" onclick="location.reload()">Try again</button>');
+        document.getElementById('hero-card').innerHTML = '';
+        return;
+      }
+
+      // Hero: the first featured product, with three real specs
+      const hero = (home.featured || [])[0];
+      if (hero) {
+        const { product } = await API.product(hero.product_id).catch(() => ({ product: hero }));
+        const specs = Object.entries(product.attributes || {}).slice(0, 3);
+        document.getElementById('hero-card').innerHTML = `
+          <a class="hero-card" href="product.html?id=${encodeURIComponent(product.product_id)}" style="display:block">
+            <span class="hero-tag">Featured</span>
+            ${UI.tile(product)}
+            <div class="hero-card-row">
+              <div><div class="pcard-brand"><span>${UI.esc(product.brand)}</span></div><div class="hero-card-name">${UI.esc(product.name)}</div></div>
+              <div style="text-align:right"><div class="price">${UI.money(product.price)}</div>${UI.discount(product) ? `<span class="price-off">−${UI.discount(product)}%</span>` : ''}</div>
+            </div>
+            <div class="spec-strip">${specs.map(([k, v]) => `<div>${UI.esc(k.replace(/_/g, ' '))}<b title="${UI.esc(v)}">${UI.esc(v)}</b></div>`).join('')}</div>
+          </a>`;
+      }
+
+      async function show(sec) {
+        document.querySelectorAll('#home-tabs .tab').forEach((t) => { const on = t.dataset.sec === sec; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+        document.getElementById('sec-title').textContent = SECTIONS[sec][0];
+        document.getElementById('sec-sub').textContent = SECTIONS[sec][1];
+        await UI.renderCards(grid, home[sec] || [], `<div style="grid-column:1/-1">${UI.emptyState('box', 'Nothing here yet', EMPTY[sec] || 'No products in this section.')}</div>`);
+      }
+      document.getElementById('home-tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-sec]'); if (t) show(t.dataset.sec); });
+      show('featured');
+      UI.renderCards(rail, home.deals || []);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment method · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div class="page-head"><span class="eyebrow">Checkout</span><h1>Payment method</h1></div>
+    <div id="steps"></div>
+    <div class="checkout-layout">
+      <section class="panel">
+        <div class="row-between"><h2 class="panel-title" style="margin:0">How do you want to pay?</h2><span class="test-mode">Test Mode</span></div>
+        <div id="gw-status" style="margin:16px 0"></div>
+        <label class="option-card selected">
+          <input type="radio" name="pm" value="razorpay" checked>
+          <div class="grow">
+            <strong>Razorpay Secure Checkout</strong>
+            <span>Razorpay opens a secure payment window. Choose UPI, card, net banking or wallet in that window.</span>
+            <div class="method-icons"><span>UPI</span><span>Credit / debit card</span><span>Net banking</span><span>Wallets</span></div>
+          </div>
+        </label>
+        <div class="notice" style="margin-top:16px"><i></i><div><strong>TECHNOVA does not collect card details.</strong> You type card numbers, CVV and UPI PINs only in the Razorpay window. The TECHNOVA server receives a payment id and a signature, and then checks the payment with Razorpay.</div></div>
+        <div class="notice notice-warning" style="margin-top:12px"><i></i><div><strong>Test Mode.</strong> This store uses Razorpay Test Mode. No real money moves. Use the test card numbers and test UPI ids from the <a class="link" href="https://razorpay.com/docs/payments/payments/test-card-details/" target="_blank" rel="noopener">Razorpay test data page</a>.</div></div>
+        <hr class="divider">
+        <h2 class="panel-title">Ship to</h2>
+        <div class="review-block"><div id="addr"></div><a class="link" href="checkout-shipping.html">Change</a></div>
+        <div class="row-between" style="margin-top:24px">
+          <a class="link" href="checkout-shipping.html">Back to shipping</a>
+          <button class="btn btn-primary btn-lg" id="next-btn">Review order</button>
+        </div>
+      </section>
+      <aside class="panel summary" id="summary"></aside>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/checkout.js"></script>
+
+  <script>
+    (async function () {
+      if (!Auth.requireAuth('Sign in to check out')) return;
+      const state = Checkout.get();
+      if (!state.address) { location.replace('checkout-shipping.html'); return; }
+      document.getElementById('steps').innerHTML = Checkout.steps(3);
+      document.querySelector('.test-mode').innerHTML = `${UI.icon('alert', 13)} Test Mode`;
+      document.querySelectorAll('.notice').forEach((n, i) => { n.firstChild.replaceWith(document.createRange().createContextualFragment(UI.icon(i === 0 ? 'lock' : 'alert', 18))); });
+      document.getElementById('addr').innerHTML = Checkout.addressHTML(state.address);
+      const summary = document.getElementById('summary');
+      summary.innerHTML = UI.loading();
+      const gw = document.getElementById('gw-status');
+      const next = document.getElementById('next-btn');
+
+      try {
+        const cfg = await API.paymentConfig();
+        if (!cfg.isConfigured) {
+          next.disabled = true;
+          gw.innerHTML = `<div class="notice notice-danger">${UI.icon('alert', 18)}<div><strong>Online payment is not available.</strong> The server has no Razorpay Test Mode keys (${UI.esc(cfg.message || 'not configured')}). Ask the administrator to set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in backend/.env.</div></div>`;
+        } else {
+          gw.innerHTML = `<div class="notice notice-accent">${UI.icon('check', 18)}<div><strong>Razorpay is ready</strong> (Test Mode, ${UI.esc(cfg.currency)}).</div></div>`;
+        }
+      } catch (err) {
+        next.disabled = true;
+        gw.innerHTML = `<div class="notice notice-danger">${UI.icon('alert', 18)}<div>${UI.esc(err.message)}</div></div>`;
+      }
+
+      try {
+        const cart = await Checkout.loadCart();
+        if (!cart) return;
+        summary.innerHTML = Checkout.summaryHTML(cart, state.deliveryMethod || 'standard');
+      } catch (err) { summary.innerHTML = UI.emptyState('alert', 'Cart could not load', err.message); }
+
+      next.addEventListener('click', () => { Checkout.save({ paymentMethod: 'razorpay' }); location.href = 'checkout-review.html'; });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wishlist · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div class="page-head"><span class="eyebrow">Saved products</span><h1>Wishlist</h1><p id="wl-sub"></p></div>
+    <div id="wl-root"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    (function () {
+      if (!Auth.requireAuth('Sign in to see your wishlist')) return;
+      const root = document.getElementById('wl-root');
+      async function render() {
+        root.innerHTML = UI.loading('Loading wishlist…');
+        let data;
+        try { data = await API.wishlist(); }
+        catch (err) { root.innerHTML = UI.emptyState('alert', 'Wishlist could not load', err.message); return; }
+        document.getElementById('wl-sub').textContent = data.count ? `${data.count} saved product${data.count === 1 ? '' : 's'}` : '';
+        if (!data.items.length) {
+          root.innerHTML = UI.emptyState('heart', 'Your wishlist is empty', 'Tap the heart on a product to save it here.', '<a class="btn btn-primary" href="shop.html">Browse products</a>');
+          return;
+        }
+        root.innerHTML = `<div class="panel">${data.items.map((p) => `<div class="cart-item" data-id="${UI.esc(p.product_id)}">
+            <a href="product.html?id=${encodeURIComponent(p.product_id)}">${UI.tile(p, 'no-label')}</a>
+            <div>
+              <span class="pcard-brand"><span>${UI.esc(p.brand)}</span></span>
+              <a class="cart-item-name" href="product.html?id=${encodeURIComponent(p.product_id)}">${UI.esc(p.name)}</a>
+              <span class="muted small">Saved ${UI.date(p.added_at)} · ${p.in_stock ? (p.available <= 5 ? `<span style="color:var(--warning)">Only ${p.available} left</span>` : '<span style="color:var(--accent)">In stock</span>') : '<span style="color:var(--danger)">Out of stock</span>'}</span>
+              <div class="cart-item-actions">
+                <button class="btn btn-primary btn-sm" data-move ${p.in_stock ? '' : 'disabled'}>${UI.icon('cart', 15)} Move to cart</button>
+                <button class="btn btn-ghost btn-sm" data-remove>Remove</button>
+              </div>
+            </div>
+            <div class="cart-item-price"><span class="price">${UI.money(p.price)}</span>${p.original_price > p.price ? `<br><span class="price-mrp" style="margin:0">${UI.money(p.original_price)}</span>` : ''}</div>
+          </div>`).join('')}</div>`;
+      }
+      root.addEventListener('click', async (e) => {
+        const row = e.target.closest('[data-id]');
+        if (!row) return;
+        const id = row.dataset.id;
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        await UI.withBusy(btn, async () => {
+          if (btn.hasAttribute('data-move')) {
+            const r = await API.wishlistToCart(id);
+            Wishlist.forget(id);
+            Cart.refreshBadge();
+            UI.toast(`${r.message || 'Moved to cart'}. <a href="cart.html">View cart</a>`, 'success', { html: true });
+          } else if (btn.hasAttribute('data-remove')) {
+            await API.wishlistRemove(id);
+            Wishlist.forget(id);
+            UI.toast('Removed from wishlist', 'success');
+          }
+          await render();
+        });
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

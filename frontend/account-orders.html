@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My orders · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div class="page-head"><span class="eyebrow">My account</span><h1>Orders and payments</h1></div>
+    <div class="account-layout">
+      <nav class="account-nav" aria-label="Account">
+        <a href="account-profile.html" >Profile</a>
+        <a href="account-orders.html" class="active">Orders and payments</a>
+        <a href="wishlist.html">Wishlist</a>
+        <a href="cart.html">Cart</a>
+        <a href="help.html">Help</a>
+        <button type="button" onclick="Auth.logout()">Sign out</button>
+      </nav>
+      <section>
+        <div class="row-between" style="margin-bottom:16px"><div class="tabs" id="tabs">
+          <button class="tab active" data-s="all">All</button><button class="tab" data-s="pending">Pending</button><button class="tab" data-s="processing">Processing</button><button class="tab" data-s="shipped">Shipped</button><button class="tab" data-s="delivered">Delivered</button><button class="tab" data-s="cancelled">Cancelled</button>
+        </div></div>
+        <div id="orders"></div>
+        <div class="panel" style="margin-top:28px;padding:0;overflow:hidden">
+          <div style="padding:20px 20px 4px"><h2 class="panel-title">Payment history</h2><p class="muted small">Every Razorpay attempt the server recorded for your orders. Card numbers are never stored.</p></div>
+          <div class="table-wrap" id="payments"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    (function () {
+      if (!Auth.requireAuth('Sign in to see your orders')) return;
+      const box = document.getElementById('orders');
+      async function load(status) {
+        document.querySelectorAll('#tabs .tab').forEach((t) => t.classList.toggle('active', t.dataset.s === status));
+        box.innerHTML = UI.loading('Loading orders…');
+        try {
+          const { orders } = await API.orders(status === 'all' ? '' : status);
+          if (!orders.length) { box.innerHTML = UI.emptyState('orders', status === 'all' ? 'No orders yet' : `No ${status} orders`, 'Orders appear here after checkout.', '<a class="btn btn-primary" href="shop.html">Start shopping</a>'); return; }
+          box.innerHTML = orders.map((o) => `<article class="order-card">
+            <div class="order-card-head">
+              <div class="meta"><div>Order<strong>#${o.order_id}</strong></div><div>Placed<strong>${UI.date(o.order_date)}</strong></div><div>Total<strong>${UI.money(o.total_amount)}</strong></div><div>Items<strong>${o.items.reduce((s, i) => s + i.quantity, 0)}</strong></div></div>
+              <div class="row">${UI.statusPill(o.status)}${UI.statusPill(o.payment_status)}</div>
+            </div>
+            <div class="order-card-body">
+              <div class="muted small">${o.items.slice(0, 3).map((i) => UI.esc(i.product_name)).join(' · ')}${o.items.length > 3 ? ` · +${o.items.length - 3} more` : ''}</div>
+              <a class="btn btn-outline btn-sm" href="order-details.html?id=${o.order_id}">View details</a>
+            </div></article>`).join('');
+        } catch (err) { box.innerHTML = UI.emptyState('alert', 'Orders could not load', err.message); }
+      }
+      document.getElementById('tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-s]'); if (t) load(t.dataset.s); });
+      load('all');
+
+      API.payments().then(({ payments }) => {
+        const el = document.getElementById('payments');
+        if (!payments.length) { el.innerHTML = '<p class="muted" style="padding:0 20px 20px">No payments yet.</p>'; return; }
+        el.innerHTML = `<table class="data-table"><thead><tr><th>Date</th><th>Order</th><th>Razorpay payment id</th><th>Method</th><th>Status</th><th class="num">Amount</th></tr></thead><tbody>${payments.map((p) => `<tr>
+          <td>${UI.date(p.verified_at || p.payment_date || p.created_at, true)}</td><td><a class="link" href="order-details.html?id=${p.order_id}">#${p.order_id}</a></td>
+          <td class="mono">${UI.esc(p.razorpay_payment_id || '—')}</td><td>${UI.esc(p.payment_method || '—')}</td><td>${UI.statusPill(p.payment_status)}</td><td class="num">${UI.money(p.amount)}</td></tr>`).join('')}</tbody></table>`;
+      }).catch((err) => { document.getElementById('payments').innerHTML = `<p class="muted" style="padding:0 20px 20px">${UI.esc(err.message)}</p>`; });
+    })();
+  </script>
+</body>
+</html>

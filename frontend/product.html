@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <nav class="crumbs" aria-label="Breadcrumb" id="crumbs"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="shop.html">Shop</a></nav>
+    <div id="pdp"></div>
+    <section class="section-tight hide" id="specs-sec">
+      <div class="grid-2" style="align-items:start;gap:24px">
+        <div class="panel" style="padding:0;overflow:hidden">
+          <div style="padding:20px 20px 4px"><h2 class="panel-title">Full specifications</h2></div>
+          <table class="spec-table" id="spec-table"></table>
+        </div>
+        <div class="stack">
+          <div class="panel"><h2 class="panel-title">About this product</h2><p class="muted" id="desc" style="margin:0"></p></div>
+          <div class="panel" id="reviews-panel"></div>
+        </div>
+      </div>
+    </section>
+    <section class="section-tight hide" id="related-sec">
+      <div class="sec-head"><div><span class="eyebrow">Same category</span><h2>Related products</h2></div></div>
+      <div class="rail" id="related"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    (async function () {
+      const id = UI.param('id');
+      const root = document.getElementById('pdp');
+      root.innerHTML = UI.loading('Loading product…');
+      if (!id) { root.innerHTML = UI.emptyState('box', 'No product selected', 'Open a product from the shop.', '<a class="btn btn-primary" href="shop.html">Go to shop</a>'); return; }
+
+      let data;
+      try { data = await API.product(id); }
+      catch (err) {
+        root.innerHTML = UI.emptyState('box', err.status === 404 ? 'Product not found' : 'Product could not load', err.message, '<a class="btn btn-primary" href="shop.html">Go to shop</a>');
+        return;
+      }
+      const p = data.product;
+      document.title = `${p.name} · TECHNOVA`;
+      const catName = UI.CATEGORY_NAMES[p.category_slug] || p.category_slug;
+      document.getElementById('crumbs').insertAdjacentHTML('beforeend', `<span aria-hidden="true">/</span><a href="category.html?slug=${encodeURIComponent(p.category_slug)}">${UI.esc(catName)}</a><span aria-hidden="true">/</span><span>${UI.esc(p.name)}</span>`);
+
+      // Spec labels and order come from the category document in MongoDB
+      let specKeys = [];
+      try { const c = await API.category(p.category_slug); specKeys = (c.category || c).spec_keys || []; } catch (e) { /* labels fall back to the key names */ }
+      const attrs = p.attributes || {};
+      const label = (k) => (specKeys.find((s) => s.key === k) || {}).label || k.replace(/_/g, ' ').replace(/^\w/, (m) => m.toUpperCase());
+      const ordered = [...specKeys.map((s) => s.key).filter((k) => attrs[k] !== undefined && attrs[k] !== ''), ...Object.keys(attrs).filter((k) => !specKeys.some((s) => s.key === k))];
+
+      const off = UI.discount(p);
+      const s = p.stock || {};
+      const maxQty = Math.max(1, Math.min(Cart.MAX_QTY, s.available || 1));
+      const stockHTML = !s.tracked ? '<span class="stock-line out">Stock information not available</span>'
+        : !s.in_stock ? `<span class="stock-line out">${UI.icon('x', 16)} Out of stock</span>`
+        : s.low_stock ? `<span class="stock-line low">${UI.icon('alert', 16)} Only ${s.available} left in stock</span>`
+        : `<span class="stock-line ok">${UI.icon('check', 16)} In stock · ${s.available} available</span>`;
+      const credit = p.image_credit ? `<p class="credit">Photo: <a href="${UI.esc(p.image_credit)}" target="_blank" rel="noopener">Wikimedia Commons</a> (free licence, see source page).</p>` : '';
+      const wished = (await Wishlist.ids()).has(p.product_id);
+
+      root.innerHTML = `<div class="pdp">
+        <div class="pdp-gallery">${UI.tile(p)}${credit}</div>
+        <div class="pdp-info">
+          <div class="pdp-meta"><span class="badge">${UI.esc(catName)}</span><span class="mono">${UI.esc(p.product_id)}</span>${p.launch_year ? `<span>Launched ${p.launch_year}</span>` : ''}</div>
+          <h1>${UI.esc(p.name)}</h1>
+          <div class="pdp-meta"><strong style="color:var(--text)">${UI.esc(p.brand)}</strong><span>·</span><span class="pcard-rating">${UI.ratingLine(p)}</span>${p.sold_count ? `<span>· ${p.sold_count} sold</span>` : ''}</div>
+          <div class="pdp-price"><span class="price">${UI.money(p.price)}</span>${off ? `<span class="price-mrp">${UI.money(p.original_price)}</span><span class="price-off">${off}% off</span>` : ''}</div>
+          <div class="pdp-tax">Price includes GST. Free standard delivery on orders of ${UI.money(5000)} or more.</div>
+          ${stockHTML}
+          <div class="pdp-actions">
+            <div class="qty" id="qty"><button type="button" data-d="-1" aria-label="Decrease">−</button><input id="qty-in" type="number" min="1" max="${maxQty}" value="1" aria-label="Quantity"><button type="button" data-d="1" aria-label="Increase">+</button></div>
+            <button class="btn btn-primary btn-lg" id="add-btn" ${s.in_stock ? '' : 'disabled'}>${UI.icon('cart', 18)} Add to cart</button>
+            <button class="btn btn-outline btn-lg" id="buy-btn" ${s.in_stock ? '' : 'disabled'}>Buy now</button>
+          </div>
+          <div class="row" style="flex-wrap:wrap;margin-bottom:24px">
+            <button class="btn btn-outline btn-sm ${wished ? 'active' : ''}" id="wish-btn">${UI.icon(wished ? 'heartFill' : 'heart', 16)}<span>${wished ? 'In wishlist' : 'Add to wishlist'}</span></button>
+            <button class="btn btn-outline btn-sm" id="cmp-btn" data-compare-toggle="${UI.esc(p.product_id)}">${UI.icon('compare', 16)}<span class="lbl">Compare</span></button>
+          </div>
+          ${ordered.length ? `<dl class="key-specs">${ordered.slice(0, 6).map((k) => `<div><dt>${UI.esc(label(k))}</dt><dd>${UI.esc(attrs[k])}</dd></div>`).join('')}</dl>` : ''}
+          <div class="pdp-perks">
+            <div>${UI.icon('truck', 18)}<span>Standard delivery in 5–7 business days. Express delivery in 2–3 days for ${UI.money(199)}.</span></div>
+            <div>${UI.icon('lock', 18)}<span>Secure payment through Razorpay (Test Mode in this project).</span></div>
+            ${p.warranty ? `<div>${UI.icon('shield', 18)}<span>Warranty: ${UI.esc(p.warranty)}</span></div>` : ''}
+          </div>
+        </div>
+      </div>`;
+
+      // Quantity, cart, wishlist, compare
+      const qIn = document.getElementById('qty-in');
+      document.getElementById('qty').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-d]'); if (!b) return;
+        qIn.value = Math.max(1, Math.min(maxQty, (parseInt(qIn.value, 10) || 1) + Number(b.dataset.d)));
+      });
+      qIn.addEventListener('change', () => { qIn.value = Math.max(1, Math.min(maxQty, parseInt(qIn.value, 10) || 1)); });
+      const addToCart = async (btn, go) => {
+        UI.setLoading(btn, true);
+        try {
+          const r = await Cart.add(p.product_id, parseInt(qIn.value, 10) || 1);
+          if (go) { location.href = 'cart.html'; return; }
+          UI.toast(`${r.message || 'Added to cart'}. <a href="cart.html">View cart</a>`, 'success', { html: true });
+        } catch (err) { UI.toast(err.message, 'error'); }
+        UI.setLoading(btn, false);
+      };
+      document.getElementById('add-btn').addEventListener('click', (e) => addToCart(e.currentTarget, false));
+      document.getElementById('buy-btn').addEventListener('click', (e) => addToCart(e.currentTarget, true));
+      document.getElementById('wish-btn').addEventListener('click', (e) => UI.withBusy(e.currentTarget, async () => {
+        const added = await Wishlist.toggle(p.product_id);
+        if (added === null) return;
+        const b = document.getElementById('wish-btn');
+        b.innerHTML = `${UI.icon(added ? 'heartFill' : 'heart', 16)}<span>${added ? 'In wishlist' : 'Add to wishlist'}</span>`;
+        UI.toast(added ? 'Added to wishlist' : 'Removed from wishlist', 'success');
+      }));
+      document.getElementById('cmp-btn').addEventListener('click', () => Compare.toggle(p));
+      Compare.syncButtons();
+
+      // Full specification table and description
+      document.getElementById('specs-sec').classList.remove('hide');
+      document.getElementById('spec-table').innerHTML = `<tbody>
+        <tr><th>Brand</th><td>${UI.esc(p.brand)}</td></tr>
+        ${ordered.map((k) => `<tr><th>${UI.esc(label(k))}</th><td>${UI.esc(attrs[k])}</td></tr>`).join('')}
+        ${p.launch_year ? `<tr><th>Launch year</th><td>${p.launch_year}</td></tr>` : ''}
+        <tr><th>Product id</th><td class="mono">${UI.esc(p.product_id)}</td></tr></tbody>`;
+      document.getElementById('desc').textContent = p.description || 'No description.';
+
+      // Reviews (stored inside the product document in MongoDB)
+      const reviewsPanel = document.getElementById('reviews-panel');
+      function renderReviews(prod) {
+        const list = (prod.reviews || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+        reviewsPanel.innerHTML = `<div class="row-between"><h2 class="panel-title" style="margin:0">Reviews</h2>${prod.review_count ? `<span class="pcard-rating">${UI.stars(prod.rating, 15)} <strong style="color:var(--text)">${Number(prod.rating).toFixed(1)}</strong> / 5 · ${prod.review_count}</span>` : ''}</div>
+          <div style="margin-top:8px">${list.length ? list.map((r) => `<div class="review">
+            <div class="review-head"><strong>${UI.esc(r.user_name)}</strong><span>${UI.date(r.date)}</span></div>
+            <div class="row" style="gap:8px">${UI.stars(r.rating)}${r.title ? `<strong class="small">${UI.esc(r.title)}</strong>` : ''}${r.verified_purchase ? '<span class="badge badge-accent">Verified purchase</span>' : ''}</div>
+            ${r.comment ? `<p>${UI.esc(r.comment)}</p>` : ''}</div>`).join('') : '<p class="muted" style="margin:12px 0">No reviews yet.</p>'}</div>
+          <hr class="divider">
+          ${Auth.isLoggedIn() ? `<form id="review-form">
+            <h3 style="font-size:1rem">Write a review</h3>
+            <div class="field"><label>Your rating <span class="req">*</span></label>
+              <div class="rating-input">${[5, 4, 3, 2, 1].map((n) => `<input type="radio" name="rating" id="r${n}" value="${n}" required><label for="r${n}" title="${n} star${n > 1 ? 's' : ''}">★</label>`).join('')}</div></div>
+            <div class="field"><label for="rv-title">Title</label><input class="input" id="rv-title" name="title" maxlength="120"></div>
+            <div class="field"><label for="rv-comment">Review</label><textarea class="textarea" id="rv-comment" name="comment" maxlength="2000"></textarea></div>
+            <button class="btn btn-primary" type="submit">Submit review</button>
+            <p class="field-hint" style="margin-top:8px">You can write one review for each product. The badge "Verified purchase" appears when you have a paid order for it.</p>
+          </form>` : `<p class="muted small" style="margin:0"><a class="link" href="signin.html?next=${encodeURIComponent('product.html?id=' + p.product_id)}">Sign in</a> to write a review.</p>`}`;
+        const form = document.getElementById('review-form');
+        if (form) form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const f = new FormData(form);
+          const btn = form.querySelector('button[type="submit"]');
+          UI.setLoading(btn, true);
+          try {
+            const r = await API.addReview(p.product_id, { rating: Number(f.get('rating')), title: f.get('title'), comment: f.get('comment') });
+            UI.toast(r.message || 'Review added', 'success');
+            const fresh = await API.product(p.product_id);
+            renderReviews(fresh.product);
+          } catch (err) { UI.toast(err.message, 'error'); UI.setLoading(btn, false); }
+        });
+      }
+      renderReviews(p);
+
+      // Related products (same category)
+      if (data.related && data.related.length) {
+        document.getElementById('related-sec').classList.remove('hide');
+        const rel = document.getElementById('related');
+        UI.bindCards(rel);
+        UI.renderCards(rel, data.related);
+      }
+    })();
+  </script>
+</body>
+</html>

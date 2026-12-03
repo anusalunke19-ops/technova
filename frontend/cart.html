@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div class="page-head"><span class="eyebrow">Step 1 of 4</span><h1>Your cart</h1><p id="cart-sub"></p></div>
+    <div id="cart-root"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    (function () {
+      const root = document.getElementById('cart-root');
+      const sub = document.getElementById('cart-sub');
+
+      async function render() {
+        root.innerHTML = UI.loading('Loading cart…');
+        let cart;
+        try { cart = await Cart.load(); }
+        catch (err) { root.innerHTML = UI.emptyState('alert', 'Cart could not load', err.message, '<button class="btn btn-outline" onclick="location.reload()">Try again</button>'); return; }
+
+        if (!cart.items.length) {
+          sub.textContent = '';
+          root.innerHTML = UI.emptyState('cart', 'Your cart is empty', 'Add products from the shop. Your cart is saved to your account when you sign in.', '<a class="btn btn-primary" href="shop.html">Start shopping</a>');
+          return;
+        }
+        sub.textContent = `${cart.count} item${cart.count === 1 ? '' : 's'}${cart.guest ? ' · Guest cart (saved in this browser)' : ' · Saved to your account'}`;
+        const issueFor = (id) => (cart.issues || []).find((i) => i.productId === id);
+        const lines = cart.items.map((it) => {
+          if (it.missing || !it.product) {
+            return `<div class="cart-item" data-id="${UI.esc(it.productId)}"><div class="ptile is-fallback"></div><div><span class="cart-item-name">${UI.esc(it.productId)}</span><div class="cart-item-issue">${UI.esc(it.issue || 'Not available')}</div>
+              <div class="cart-item-actions"><button class="btn btn-ghost btn-sm" data-remove>Remove</button></div></div><div></div></div>`;
+          }
+          const p = it.product;
+          const issue = it.issue || (issueFor(it.productId) || {}).message;
+          const max = Math.max(1, Math.min(Cart.MAX_QTY, it.available || 1));
+          return `<div class="cart-item" data-id="${UI.esc(it.productId)}">
+            <a href="product.html?id=${encodeURIComponent(p.product_id)}">${UI.tile(p, 'no-label')}</a>
+            <div>
+              <span class="pcard-brand"><span>${UI.esc(p.brand)}</span></span>
+              <a class="cart-item-name" href="product.html?id=${encodeURIComponent(p.product_id)}">${UI.esc(p.name)}</a>
+              <span class="muted small">${UI.money(p.price)} each</span>
+              ${issue ? `<div class="cart-item-issue">${UI.icon('alert', 14)} ${UI.esc(issue)}</div>` : ''}
+              <div class="cart-item-actions">
+                <div class="qty sm"><button type="button" data-d="-1" aria-label="Decrease" ${it.quantity <= 1 ? 'disabled' : ''}>−</button><input type="number" min="1" max="${max}" value="${it.quantity}" aria-label="Quantity" data-qty><button type="button" data-d="1" aria-label="Increase" ${it.quantity >= max ? 'disabled' : ''}>+</button></div>
+                ${cart.guest ? '' : '<button class="btn btn-ghost btn-sm" data-save>Move to wishlist</button>'}
+                <button class="btn btn-ghost btn-sm" data-remove>Remove</button>
+              </div>
+            </div>
+            <div class="cart-item-price"><span class="price">${UI.money(it.line_total)}</span>${p.original_price > p.price ? `<br><span class="price-mrp" style="margin:0">${UI.money(p.original_price * it.quantity)}</span>` : ''}</div>
+          </div>`;
+        }).join('');
+
+        const ship = cart.shipping_options ? cart.shipping_options.standard : 0;
+        const freeFrom = cart.free_shipping_from || 5000;
+        const left = Math.max(0, freeFrom - cart.subtotal);
+        const savings = cart.items.reduce((s, it) => s + (it.product && it.product.original_price > it.product.price ? (it.product.original_price - it.product.price) * it.quantity : 0), 0);
+        const blocked = (cart.issues || []).length > 0;
+        root.innerHTML = `<div class="cart-layout">
+          <section class="panel">${lines}
+            <div class="row-between" style="padding-top:16px"><a class="link" href="shop.html">${UI.icon('arrowLeft', 16)} Continue shopping</a><button class="btn btn-ghost btn-sm" id="clear-cart">Clear cart</button></div>
+          </section>
+          <aside class="panel summary">
+            <h2 class="panel-title">Order summary</h2>
+            <div class="summary-row"><span>Subtotal (${cart.count} items)</span><span>${UI.money(cart.subtotal)}</span></div>
+            ${savings ? `<div class="summary-row"><span>You save</span><span style="color:var(--accent)">−${UI.money(savings)}</span></div>` : ''}
+            <div class="summary-row"><span>Standard delivery</span><span>${ship ? UI.money(ship) : 'Free'}</span></div>
+            <div class="summary-row"><span>GST</span><span>Included</span></div>
+            <div class="summary-row total"><span>Estimated total</span><span>${UI.money(cart.subtotal + ship)}</span></div>
+            <div class="free-ship">${left > 0 ? `Add ${UI.money(left)} more for free standard delivery.` : 'Your order gets free standard delivery.'}<div class="bar"><i style="width:${Math.min(100, (cart.subtotal / freeFrom) * 100)}%"></i></div></div>
+            ${blocked ? `<div class="notice notice-warning" style="margin-top:16px">${UI.icon('alert', 18)}<div>Fix the marked items before checkout.</div></div>` : ''}
+            <button class="btn btn-primary btn-lg btn-block" id="checkout-btn" style="margin-top:18px" ${blocked ? 'disabled' : ''}>${cart.guest ? 'Sign in to check out' : 'Proceed to checkout'}</button>
+            <p class="field-hint" style="margin-top:10px;text-align:center">${UI.icon('lock', 13)} The server checks prices and stock again at checkout.</p>
+          </aside></div>`;
+
+        document.getElementById('checkout-btn').onclick = () => {
+          if (cart.guest) { Auth.redirectToLogin('Sign in to check out. Your cart items stay in the cart.'); return; }
+          location.href = 'checkout-shipping.html';
+        };
+        document.getElementById('clear-cart').onclick = async (e) => { await UI.withBusy(e.currentTarget, async () => { await Cart.clear(); }); render(); };
+      }
+
+      let timer;
+      root.addEventListener('click', async (e) => {
+        const row = e.target.closest('.cart-item');
+        if (!row) return;
+        const id = row.dataset.id;
+        const qtyInput = row.querySelector('[data-qty]');
+        try {
+          if (e.target.closest('[data-d]')) {
+            const n = (parseInt(qtyInput.value, 10) || 1) + Number(e.target.closest('[data-d]').dataset.d);
+            await Cart.update(id, n);
+            render();
+          } else if (e.target.closest('[data-remove]')) {
+            await Cart.remove(id);
+            UI.toast('Removed from cart', 'success');
+            render();
+          } else if (e.target.closest('[data-save]')) {
+            await API.wishlistAdd(id);
+            await Cart.remove(id);
+            UI.toast('Moved to wishlist', 'success');
+            render();
+          }
+        } catch (err) { UI.toast(err.message, 'error'); render(); }
+      });
+      root.addEventListener('change', (e) => {
+        if (!e.target.matches('[data-qty]')) return;
+        const id = e.target.closest('.cart-item').dataset.id;
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+          try { await Cart.update(id, parseInt(e.target.value, 10) || 1); } catch (err) { UI.toast(err.message, 'error'); }
+          render();
+        }, 250);
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

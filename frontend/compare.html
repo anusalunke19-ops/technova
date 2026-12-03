@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare products · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Compare</span></nav>
+    <div class="cat-hero">
+      <div><span class="eyebrow" id="cmp-eyebrow">Side by side</span><h1>Compare products</h1><p>Select 2 to 4 products from one category. Rows with different values are marked.</p></div>
+      <div class="row" id="cmp-actions"></div>
+    </div>
+    <div id="cmp-root"></div>
+    <section class="section-tight" id="picker-sec">
+      <div class="sec-head"><div><span class="eyebrow">Add products</span><h2 id="picker-title" style="font-size:1.3rem">Choose a category</h2></div>
+        <div class="row"><select class="select" id="picker-cat" aria-label="Category" style="width:auto"></select><input class="input" id="picker-q" type="search" placeholder="Filter by name" style="width:220px" aria-label="Filter products"></div></div>
+      <div class="compare-pick" id="picker"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    (function () {
+      const root = document.getElementById('cmp-root');
+      const pickerEl = document.getElementById('picker');
+      const catSel = document.getElementById('picker-cat');
+      const qIn = document.getElementById('picker-q');
+      let onlyDiff = false;
+      let pickerItems = [];
+
+      // A shared link (compare.html?ids=A,B) replaces the stored selection
+      const urlIds = (UI.param('ids') || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const NA = 'Not Available';
+      const norm = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+      catSel.innerHTML = Object.entries(UI.CATEGORY_NAMES).map(([s, n]) => `<option value="${s}">${UI.esc(n)}</option>`).join('');
+
+      async function loadPicker() {
+        const cat = Compare.category() || catSel.value;
+        catSel.value = cat;
+        catSel.disabled = Boolean(Compare.category());
+        catSel.title = catSel.disabled ? 'Your comparison already has a category. Clear it to change the category.' : '';
+        const full = Compare.items().length >= Compare.MAX;
+        document.getElementById('picker-title').textContent = full ? 'Comparison is full (4 of 4)' : `Add ${UI.CATEGORY_NAMES[cat]} (${Compare.items().length} of ${Compare.MAX})`;
+        pickerEl.innerHTML = UI.loading();
+        try {
+          const d = await API.products({ category: cat, limit: 60, sort: 'name' });
+          pickerItems = d.products;
+          renderPicker();
+        } catch (err) { pickerEl.innerHTML = UI.emptyState('alert', 'Products could not load', err.message); }
+      }
+      function renderPicker() {
+        const ids = new Set(Compare.ids());
+        const f = norm(qIn.value);
+        const list = pickerItems.filter((p) => !ids.has(p.product_id) && (!f || norm(`${p.brand} ${p.name}`).includes(f)));
+        const full = ids.size >= Compare.MAX;
+        pickerEl.innerHTML = list.length ? list.map((p) => `<button class="pick-card" data-pick="${UI.esc(p.product_id)}" ${full ? 'disabled style="opacity:.4"' : ''}>${UI.tile(p, 'no-label')}<span><strong class="small" style="display:block;color:var(--text-3)">${UI.esc(p.brand)}</strong>${UI.esc(p.name)}<br><span class="muted">${UI.money(p.price)}</span></span></button>`).join('')
+          : '<p class="muted">No more products match.</p>';
+      }
+      pickerEl.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-pick]');
+        if (!b) return;
+        const p = pickerItems.find((x) => x.product_id === b.dataset.pick);
+        if (p && Compare.toggle(p, { silent: true }) === 'added') render();
+      });
+      catSel.addEventListener('change', loadPicker);
+      qIn.addEventListener('input', renderPicker);
+
+      function cell(v) { return v === undefined || v === null || v === '' ? `<td class="na">${NA}</td>` : `<td>${v}</td>`; }
+
+      async function render() {
+        const items = Compare.items();
+        document.getElementById('cmp-actions').innerHTML = items.length
+          ? `<label class="check"><input type="checkbox" id="only-diff" ${onlyDiff ? 'checked' : ''}> Show only differences</label>
+             <button class="btn btn-outline btn-sm" id="share-btn">Copy link</button>
+             <button class="btn btn-ghost btn-sm" id="clear-btn">Clear all</button>` : '';
+        if (items.length) {
+          document.getElementById('clear-btn').onclick = () => { Compare.clear(); render(); };
+          document.getElementById('only-diff').onchange = (e) => { onlyDiff = e.target.checked; render(); };
+          document.getElementById('share-btn').onclick = async () => {
+            const url = `${location.origin}${location.pathname}?ids=${Compare.ids().join(',')}`;
+            try { await navigator.clipboard.writeText(url); UI.toast('Link copied', 'success'); } catch (e) { UI.toast(url, 'info', { duration: 8000 }); }
+          };
+        }
+        loadPicker();
+
+        if (items.length < 2) {
+          document.getElementById('cmp-eyebrow').textContent = items.length ? `${UI.CATEGORY_NAMES[items[0].category_slug]} · 1 selected` : 'Side by side';
+          root.innerHTML = `<div class="panel">${UI.emptyState('compare', items.length ? 'Add one more product' : 'No products selected',
+            items.length ? `You selected ${items[0].name}. Pick at least one more ${UI.CATEGORY_NAMES[items[0].category_slug]} product below.` : 'Pick a category below and add 2 to 4 products. You can also use the compare button on any product card.')}</div>`;
+          return;
+        }
+
+        root.innerHTML = UI.loading('Loading comparison…');
+        let data;
+        try { data = await API.compare(Compare.ids()); }
+        catch (err) {
+          if (err.code === 'CATEGORY_MISMATCH' || err.status === 404) {
+            root.innerHTML = `<div class="notice notice-warning">${UI.icon('alert', 18)}<div><strong>The selection is not valid.</strong> ${UI.esc(err.message)} <button class="btn btn-sm btn-outline" id="reset-btn" style="margin-left:8px">Reset comparison</button></div></div>`;
+            document.getElementById('reset-btn').onclick = () => { Compare.clear(); render(); };
+          } else {
+            root.innerHTML = UI.emptyState('alert', 'Comparison could not load', err.message, '<button class="btn btn-outline" onclick="location.reload()">Try again</button>');
+          }
+          return;
+        }
+        const ps = data.products;
+        const cat = data.category || {};
+        document.getElementById('cmp-eyebrow').textContent = `${cat.name || ''} · ${ps.length} of ${Compare.MAX}`;
+
+        const minPrice = Math.min(...ps.map((p) => p.price));
+        const rows = [];
+        const addRow = (labelText, values, { group = false, raw = [], best = null } = {}) => {
+          if (group) { rows.push(`<tr class="group"><th>${labelText}</th>${ps.map(() => '<td></td>').join('')}</tr>`); return; }
+          const present = raw.filter((v) => v !== undefined && v !== null && v !== '');
+          const differs = new Set(raw.map(norm)).size > 1 || (present.length > 0 && present.length < raw.length);
+          if (onlyDiff && !differs) return;
+          rows.push(`<tr class="${differs ? 'diff' : ''}"><th scope="row">${UI.esc(labelText)}</th>${values.map((v, i) => (best && best[i] ? `<td class="best">${v}</td>` : cell(v))).join('')}</tr>`);
+        };
+
+        addRow('Overview', [], { group: true });
+        addRow('Price', ps.map((p) => UI.money(p.price)), { raw: ps.map((p) => p.price), best: ps.map((p) => p.price === minPrice && ps.some((q) => q.price !== minPrice)) });
+        addRow('Launch price (MRP)', ps.map((p) => (p.original_price ? UI.money(p.original_price) : '')), { raw: ps.map((p) => p.original_price) });
+        addRow('Discount', ps.map((p) => (UI.discount(p) ? `${UI.discount(p)}%` : '')), { raw: ps.map((p) => UI.discount(p) || '') });
+        addRow('Brand', ps.map((p) => UI.esc(p.brand)), { raw: ps.map((p) => p.brand) });
+        addRow('Customer rating', ps.map((p) => (p.review_count ? `${Number(p.rating).toFixed(1)} / 5 (${p.review_count})` : '')), { raw: ps.map((p) => (p.review_count ? p.rating : '')) });
+        addRow('Availability', ps.map((p) => (!p.stock || !p.stock.tracked ? '' : p.stock.in_stock ? (p.stock.low_stock ? `Only ${p.stock.available} left` : 'In stock') : 'Out of stock')), { raw: ps.map((p) => (p.stock && p.stock.tracked ? (p.stock.in_stock ? 'in' : 'out') : '')) });
+        addRow('Launch year', ps.map((p) => p.launch_year || ''), { raw: ps.map((p) => p.launch_year) });
+
+        addRow('Specifications', [], { group: true });
+        const keys = (cat.spec_keys || []).map((s) => [s.key, s.label]);
+        const extra = new Set();
+        ps.forEach((p) => Object.keys(p.attributes || {}).forEach((k) => { if (!keys.some(([kk]) => kk === k)) extra.add(k); }));
+        extra.forEach((k) => keys.push([k, k.replace(/_/g, ' ').replace(/^\w/, (m) => m.toUpperCase())]));
+        keys.forEach(([k, l]) => {
+          const raw = ps.map((p) => (p.attributes || {})[k]);
+          addRow(l, raw.map((v) => (v === undefined || v === null || v === '' ? '' : UI.esc(v))), { raw });
+        });
+
+        const head = ps.map((p) => `<th scope="col"><div class="compare-head" data-id="${UI.esc(p.product_id)}">
+            <a href="product.html?id=${encodeURIComponent(p.product_id)}">${UI.tile(p, 'no-label')}</a>
+            <span class="pcard-brand"><span>${UI.esc(p.brand)}</span></span>
+            <a class="name" href="product.html?id=${encodeURIComponent(p.product_id)}">${UI.esc(p.name)}</a>
+            <span class="price">${UI.money(p.price)}</span>
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" data-add="${UI.esc(p.product_id)}" ${p.stock && p.stock.tracked && !p.stock.in_stock ? 'disabled' : ''}>Add to cart</button>
+              <button class="btn btn-ghost btn-sm remove" data-rm="${UI.esc(p.product_id)}" aria-label="Remove ${UI.esc(p.name)}">${UI.icon('x', 16)}</button>
+            </div></div></th>`).join('');
+        root.innerHTML = `<div class="compare-wrap"><table class="compare-table">
+          <thead><tr><th><span class="muted small">${ps.length} ${UI.esc(cat.name || '')} products</span>${onlyDiff ? '<br><span class="badge badge-accent" style="margin-top:8px">Differences only</span>' : ''}</th>${head}</tr></thead>
+          <tbody>${rows.join('')}</tbody></table></div>
+          <p class="muted small" style="margin-top:12px">"${NA}" means the catalogue has no value for this product. TECHNOVA does not fill in missing specifications.</p>`;
+      }
+
+      root.addEventListener('click', async (e) => {
+        const rm = e.target.closest('[data-rm]');
+        if (rm) { Compare.remove(rm.dataset.rm); render(); return; }
+        const add = e.target.closest('[data-add]');
+        if (add) UI.withBusy(add, async () => { const r = await Cart.add(add.dataset.add, 1); UI.toast(`${r.message || 'Added to cart'}. <a href="cart.html">View cart</a>`, 'success', { html: true }); });
+      });
+
+      (async function start() {
+        if (urlIds.length) {
+          try {
+            const d = await API.compare(urlIds.slice(0, 4));
+            Compare.set(d.products);
+            history.replaceState(null, '', 'compare.html');
+          } catch (err) { UI.toast(`The shared comparison link is not valid: ${err.message}`, 'warning'); }
+        }
+        render();
+      })();
+    })();
+  </script>
+</body>
+</html>

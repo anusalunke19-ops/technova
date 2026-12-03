@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="auth-wrap">
+      <aside class="auth-side">
+        <div><span class="eyebrow">TECHNOVA account</span><h2 style="margin-top:14px">One account for your <em>cart, wishlist and orders.</em></h2></div>
+        <div class="auth-points">
+          <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Your cart is saved in the database and is the same on every device.</span></div>
+          <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Passwords are stored only as bcrypt hashes.</span></div>
+          <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Track every order and every Razorpay payment in one place.</span></div>
+        </div>
+      </aside>
+    <section class="auth-main">
+      <form class="auth-card" id="form" novalidate>
+        <h1>Create account</h1>
+        <p>Already registered? <a class="link" id="login-link" href="signin.html">Sign in</a></p>
+        <div id="msg"></div>
+        <div class="field"><label for="name">Full name <span class="req">*</span></label><input class="input" id="name" name="name" autocomplete="name" required minlength="2" maxlength="80"><span class="field-error"></span></div>
+        <div class="field"><label for="email">Email <span class="req">*</span></label><input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="120"><span class="field-error"></span></div>
+        <div class="field"><label for="phone">Mobile number</label><input class="input" id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10-digit number (optional)"><span class="field-error"></span></div>
+        <div class="field"><label for="password">Password <span class="req">*</span></label><div class="pw-wrap"><input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"><button type="button" data-show>Show</button></div><div class="pw-meter"><i id="meter"></i></div><span class="field-hint">8 to 72 characters, with at least one letter and one number.</span><span class="field-error"></span></div>
+        <div class="field"><label for="confirm">Confirm password <span class="req">*</span></label><input class="input" id="confirm" name="confirmPassword" type="password" autocomplete="new-password" required><span class="field-error"></span></div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Create account</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    (function () {
+      const next = Auth.safeNext('index.html');
+      if (Auth.isLoggedIn()) { location.replace(next); return; }
+      document.getElementById('login-link').href = `signin.html?next=${encodeURIComponent(next)}`;
+      const form = document.getElementById('form');
+      const pw = form.password;
+      document.querySelector('[data-show]').onclick = (e) => { pw.type = pw.type === 'password' ? 'text' : 'password'; e.target.textContent = pw.type === 'password' ? 'Show' : 'Hide'; };
+      pw.addEventListener('input', () => {
+        const v = pw.value;
+        const score = [v.length >= 8, /[a-z]/i.test(v) && /\d/.test(v), v.length >= 12, /[^a-z0-9]/i.test(v)].filter(Boolean).length;
+        const m = document.getElementById('meter');
+        m.style.width = `${score * 25}%`;
+        m.style.background = score <= 1 ? 'var(--danger)' : score === 2 ? 'var(--warning)' : 'var(--accent)';
+      });
+      const rules = {
+        name: (v) => (v.trim().length >= 2 ? '' : 'Enter your full name'),
+        email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'Enter a valid email'),
+        phone: (v) => (!v.trim() || /^(\+?91[\s-]?)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, '')) ? '' : 'Enter a valid 10-digit Indian mobile number'),
+        password: (v) => (v.length >= 8 && v.length <= 72 && /[a-z]/i.test(v) && /\d/.test(v) ? '' : 'Use 8 to 72 characters with a letter and a number'),
+        confirmPassword: (v) => (v === pw.value ? '' : 'The passwords do not match'),
+      };
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        let ok = true;
+        Object.entries(rules).forEach(([k, fn]) => {
+          const el = form.elements[k];
+          const m = fn(el.value);
+          el.classList.toggle('invalid', Boolean(m));
+          el.closest('.field').querySelector('.field-error').textContent = m;
+          if (m && ok) { el.focus(); ok = false; }
+        });
+        if (!ok) return;
+        const btn = form.querySelector('button[type="submit"]');
+        UI.setLoading(btn, true, 'Creating account…');
+        try {
+          await Auth.register({ name: form.elements.name.value.trim(), email: form.email.value.trim(), phone: form.phone.value.trim() || undefined, password: pw.value, confirmPassword: form.confirmPassword.value });
+          UI.toast('Account created', 'success');
+          location.replace(next);
+        } catch (err) {
+          document.getElementById('msg').innerHTML = `<div class="notice notice-danger" style="margin-bottom:18px">${UI.icon('alert', 18)}<div>${UI.esc(err.message)}${err.status === 409 ? ' <a class="link" href="signin.html">Sign in</a>' : ''}</div></div>`;
+          UI.setLoading(btn, false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review and pay · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div class="page-head"><span class="eyebrow">Checkout</span><h1>Review and pay</h1></div>
+    <div id="steps"></div>
+    <div class="checkout-layout">
+      <section class="stack">
+        <div id="pay-state"></div>
+        <div class="panel">
+          <div class="review-block"><div><h2 class="panel-title">Ship to</h2><div id="addr"></div></div><a class="link" href="checkout-shipping.html" data-edit>Change</a></div>
+          <hr class="divider">
+          <div class="review-block"><div><h2 class="panel-title">Delivery</h2><div class="address-box" id="delivery"></div></div><a class="link" href="checkout-shipping.html" data-edit>Change</a></div>
+          <hr class="divider">
+          <div class="review-block"><div><h2 class="panel-title">Payment</h2><div class="address-box"><strong>Razorpay Secure Checkout</strong> <span class="test-mode" style="margin-left:6px">Test Mode</span><br>UPI, card, net banking or wallet</div></div><a class="link" href="checkout-payment.html" data-edit>Change</a></div>
+        </div>
+        <div class="panel">
+          <h2 class="panel-title">What happens when you pay</h2>
+          <ol class="muted small" style="margin:0;padding-left:18px;display:grid;gap:6px">
+            <li>The server builds the order from your cart, with prices from the catalogue database.</li>
+            <li>PostgreSQL reserves the stock for <span id="win">30</span> minutes.</li>
+            <li>Razorpay opens. You pay in the Razorpay window.</li>
+            <li>The server checks the Razorpay signature and the payment status. Only then is the order marked as paid.</li>
+          </ol>
+        </div>
+      </section>
+      <aside class="panel summary">
+        <div id="summary"></div>
+        <button class="btn btn-primary btn-lg btn-block" id="pay-btn" style="margin-top:18px" disabled>Place order and pay</button>
+        <p class="field-hint" style="margin-top:10px;text-align:center" id="pay-hint">By placing the order you accept the store terms on the help page.</p>
+      </aside>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/checkout.js"></script>
+
+  <script>
+    (async function () {
+      if (!Auth.requireAuth('Sign in to check out')) return;
+      const state = Checkout.get();
+      if (!state.address) { location.replace('checkout-shipping.html'); return; }
+      document.getElementById('steps').innerHTML = Checkout.steps(4);
+      const method = state.deliveryMethod || 'standard';
+      document.getElementById('addr').innerHTML = Checkout.addressHTML(state.address);
+      document.getElementById('delivery').innerHTML = `<strong>${Checkout.SHIPPING[method].label}</strong><br>${Checkout.SHIPPING[method].eta}`;
+      const payBtn = document.getElementById('pay-btn');
+      const payState = document.getElementById('pay-state');
+      const summary = document.getElementById('summary');
+      summary.innerHTML = UI.loading();
+
+      const notice = (type, iconName, html) => { payState.innerHTML = `<div class="notice notice-${type}">${UI.icon(iconName, 18)}<div>${html}</div></div>`; };
+      const goConfirm = (id) => { Checkout.clear(); location.href = `order-confirmation.html?order=${encodeURIComponent(id)}`; };
+      const lockEdits = (on) => document.querySelectorAll('[data-edit]').forEach((a) => a.classList.toggle('hide', on));
+
+      let cfg;
+      try { cfg = await API.paymentConfig(); } catch (err) { cfg = { isConfigured: false, message: err.message }; }
+
+      // An order from an earlier attempt in this browser tab
+      let pendingOrder = null;
+      if (state.pendingOrderId) {
+        try {
+          const { order } = await API.order(state.pendingOrderId);
+          if (order.payment_status === 'paid') { goConfirm(order.order_id); return; }
+          if (order.status === 'pending' && order.payment_status !== 'cancelled' && (!order.expires_at || new Date(order.expires_at) > new Date())) pendingOrder = order;
+          else Checkout.resetRequestId();
+        } catch (e) { Checkout.resetRequestId(); }
+      }
+
+      let cart = null;
+      if (pendingOrder) {
+        lockEdits(true);
+        summary.innerHTML = `<h2 class="panel-title">Order #${pendingOrder.order_id}</h2>
+          <div class="summary-items">${pendingOrder.items.map((i) => `<div class="summary-item"><div class="ptile is-fallback"></div><div><div>${UI.esc(i.product_name)}</div><span class="qty-tag">Qty ${i.quantity} · ${UI.money(i.unit_price)}</span></div><strong>${UI.money(i.total_price)}</strong></div>`).join('')}</div>
+          <div class="summary-row"><span>Subtotal</span><span>${UI.money(pendingOrder.subtotal)}</span></div>
+          <div class="summary-row"><span>Delivery</span><span>${Number(pendingOrder.shipping_cost) ? UI.money(pendingOrder.shipping_cost) : 'Free'}</span></div>
+          <div class="summary-row total"><span>Total</span><span>${UI.money(pendingOrder.total_amount)}</span></div>`;
+        showPending(pendingOrder);
+      } else {
+        try { cart = await Checkout.loadCart(); } catch (err) { summary.innerHTML = UI.emptyState('alert', 'Cart could not load', err.message); return; }
+        if (!cart) return;
+        summary.innerHTML = Checkout.summaryHTML(cart, method);
+      }
+
+      if (!cfg.isConfigured) {
+        notice('danger', 'alert', `<strong>Online payment is not available.</strong> ${UI.esc(cfg.message || 'Razorpay is not configured on the server.')} No order was created.`);
+        payBtn.disabled = true;
+        return;
+      }
+      payBtn.disabled = false;
+      if (pendingOrder) payBtn.textContent = `Pay ${UI.money(pendingOrder.total_amount)}`;
+
+      function showPending(order) {
+        const end = order.expires_at ? new Date(order.expires_at) : null;
+        notice('warning', 'alert', `<strong>Order #${order.order_id} is waiting for payment.</strong> The stock is reserved${end ? ` until ${end.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}` : ''}. <span class="countdown" id="cd"></span>
+          <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn btn-danger btn-sm" id="cancel-order">Cancel this order</button></div>`);
+        if (end) {
+          const tick = () => {
+            const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+            const el = document.getElementById('cd');
+            if (!el) return;
+            el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left`;
+            if (s === 0) { notice('danger', 'alert', 'The payment window ended. The reserved stock is released. <a class="link" href="cart.html">Return to cart</a>'); payBtn.disabled = true; Checkout.resetRequestId(); return; }
+            setTimeout(tick, 1000);
+          };
+          tick();
+        }
+        document.getElementById('cancel-order').onclick = async (e) => {
+          UI.setLoading(e.currentTarget, true);
+          try {
+            const r = await API.rzpCancel(order.order_id);
+            if (r.paid) { goConfirm(order.order_id); return; }
+            Checkout.resetRequestId();
+            UI.toast(r.message || 'Order cancelled', 'success');
+            setTimeout(() => location.replace('cart.html'), 800);
+          } catch (err) { UI.toast(err.message, 'error'); UI.setLoading(e.currentTarget, false); }
+        };
+      }
+
+      async function verify(orderId, resp) {
+        notice('accent', 'shield', '<strong>Checking the payment…</strong> Do not close this page.');
+        try {
+          const r = await API.rzpVerify({ order_id: orderId, razorpay_order_id: resp.razorpay_order_id, razorpay_payment_id: resp.razorpay_payment_id, razorpay_signature: resp.razorpay_signature });
+          Cart.refreshBadge();
+          goConfirm(r.order_id || orderId);
+        } catch (err) {
+          notice('danger', 'alert', `<strong>The payment was not confirmed.</strong> ${UI.esc(err.message)} If money left your account, the server checks with Razorpay again. Do not pay a second time before you check <a class="link" href="order-details.html?id=${orderId}">the order status</a>.`);
+          payBtn.disabled = false;
+          UI.setLoading(payBtn, false);
+        }
+      }
+
+      payBtn.addEventListener('click', async () => {
+        UI.setLoading(payBtn, true, 'Preparing payment…');
+        try {
+          // 1. Create (or reuse) the TECHNOVA order. The server reserves stock in one transaction.
+          let order = pendingOrder;
+          if (!order) {
+            const r = await API.createOrder({ shippingAddress: state.address, deliveryMethod: method, clientRequestId: Checkout.requestId() });
+            order = r.order;
+            Checkout.save({ pendingOrderId: order.order_id });
+            pendingOrder = order;
+            lockEdits(true);
+          }
+          // 2. Create (or reuse) the Razorpay order for the server-side total
+          const rz = await API.rzpCreate(order.order_id);
+          await Checkout.loadRazorpayScript();
+          showPending({ ...order, expires_at: order.expires_at });
+
+          // 3. Open Razorpay Checkout
+          const rzp = new Razorpay({
+            key: rz.key_id,
+            amount: rz.amount,
+            currency: rz.currency,
+            order_id: rz.razorpay_order_id,
+            name: 'TECHNOVA',
+            description: `Order #${order.order_id} (Test Mode)`,
+            prefill: rz.prefill,
+            notes: { technova_order_id: String(order.order_id) },
+            theme: { color: '#C7F464' },
+            timeout: rz.timeout,
+            retry: { enabled: true, max_count: 3 },
+            handler: (resp) => verify(order.order_id, resp),
+            modal: {
+              ondismiss: () => {
+                UI.setLoading(payBtn, false);
+                payBtn.textContent = `Pay ${UI.money(rz.amount / 100)}`;
+                UI.toast('Payment window closed. You can pay again, or cancel the order.', 'warning');
+              },
+            },
+          });
+          rzp.on('payment.failed', (resp) => {
+            const e = resp.error || {};
+            API.rzpFailure({ order_id: order.order_id, razorpay_payment_id: e.metadata && e.metadata.payment_id, reason: e.description }).catch(() => {});
+            UI.toast(`Payment failed: ${e.description || 'unknown reason'}. You can try again.`, 'error', { duration: 7000 });
+          });
+          rzp.open();
+        } catch (err) {
+          UI.setLoading(payBtn, false);
+          if (err.code === 'INSUFFICIENT_STOCK' || err.status === 409) {
+            notice('danger', 'alert', `<strong>${UI.esc(err.message)}</strong> <a class="link" href="cart.html">Update your cart</a>.`);
+          } else {
+            notice('danger', 'alert', `<strong>Payment could not start.</strong> ${UI.esc(err.message)}`);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

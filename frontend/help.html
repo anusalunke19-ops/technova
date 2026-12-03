@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Help centre · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div class="page-head"><span class="eyebrow">Support</span><h1>How can we help?</h1><p>Track an order, start a return, read the answers to common questions, or send us a message.</p></div>
+    <div class="help-grid" id="help-grid" style="margin:20px 0 40px"></div>
+
+    <section class="section-tight" id="track">
+      <div class="grid-2" style="gap:24px;align-items:start">
+        <form class="panel" id="track-form" novalidate>
+          <h2 class="panel-title">Track an order</h2>
+          <p class="muted small">Enter the order number and the email of the account that placed it.</p>
+          <div class="form-grid">
+            <div class="field"><label for="t-id">Order number</label><input class="input" id="t-id" name="order" inputmode="numeric" placeholder="For example 12" required></div>
+            <div class="field"><label for="t-email">Email</label><input class="input" id="t-email" name="email" type="email" required></div>
+          </div>
+          <button class="btn btn-primary" type="submit">Track order</button>
+          <div id="track-result" style="margin-top:16px"></div>
+        </form>
+        <form class="panel" id="returns" novalidate>
+          <h2 class="panel-title">Returns and refunds</h2>
+          <p class="muted small">We offer a 30-day return policy on most items. You can request a return for a shipped or delivered order in your account. Refunds go back to the original Razorpay payment method.</p>
+          <div id="return-body"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section-tight" id="faq">
+      <div class="grid-2" style="gap:24px;align-items:start">
+        <div>
+          <span class="eyebrow">FAQ</span><h2>Questions and answers</h2>
+          <div class="faq">
+            <details open><summary>How does payment work?</summary><p>TECHNOVA uses Razorpay Checkout. When you click "Place order and pay", the server creates the order from your cart and reserves the stock. Razorpay then opens a payment window. After you pay, the server checks the Razorpay signature and asks Razorpay for the payment status. The order is paid only after both checks pass.</p></details>
+            <details><summary>Is this a real store?</summary><p>No. TECHNOVA is an academic DBMS project. Razorpay runs in Test Mode, so no real money moves. Use the test card numbers and test UPI ids from the Razorpay documentation.</p></details>
+            <details><summary>Does TECHNOVA store my card number?</summary><p>No. You type card numbers, CVV and UPI PINs only in the Razorpay window. The TECHNOVA database keeps the Razorpay order id, the payment id, the method and the status.</p></details>
+            <details><summary>How long is stock kept for me?</summary><p>When you place an order, PostgreSQL reserves the stock for 30 minutes. If you do not pay in that time, the server cancels the order and releases the stock.</p></details>
+            <details><summary>How much is delivery?</summary><p>Standard delivery (5–7 business days) is free for orders of ₹5,000 or more, and ₹99 below that. Express delivery (2–3 business days) costs ₹199.</p></details>
+            <details><summary>Do prices include GST?</summary><p>Yes. All prices are in Indian rupees and include GST.</p></details>
+            <details><summary>How do I compare products?</summary><p>Click the compare button on 2 to 4 products from the same category. Then open the Compare page. Rows where the products differ are marked.</p></details>
+            <details><summary>Where do the product photos come from?</summary><p>The photos come from Wikimedia Commons under free licences. Each product page links to the source. Some products have no free photo, so the page shows a category illustration.</p></details>
+          </div>
+        </div>
+        <form class="panel" id="contact" novalidate>
+          <h2 class="panel-title">Contact support</h2>
+          <div class="form-grid">
+            <div class="field"><label for="c-name">Name</label><input class="input" id="c-name" name="name" maxlength="80"></div>
+            <div class="field"><label for="c-email">Email <span class="req">*</span></label><input class="input" id="c-email" name="email" type="email" required maxlength="120"></div>
+            <div class="field span-2"><label for="c-subject">Subject</label><input class="input" id="c-subject" name="subject" maxlength="200"></div>
+            <div class="field span-2"><label for="c-msg">Message <span class="req">*</span></label><textarea class="textarea" id="c-msg" name="message" required minlength="10" maxlength="4000"></textarea></div>
+          </div>
+          <button class="btn btn-primary" type="submit">Send message</button>
+          <div id="contact-result" style="margin-top:14px"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    (function () {
+      document.getElementById('help-grid').innerHTML = [
+        ['#track', 'truck', 'Track an order', 'Order number and email'],
+        ['#returns', 'refresh', 'Returns', '30-day return policy'],
+        ['#faq', 'help', 'FAQ', 'Payment, delivery, GST'],
+        ['#contact', 'mail', 'Contact us', 'Send a message to support'],
+      ].map(([h, i, t, s]) => `<a class="help-card" href="${h}">${UI.icon(i, 26)}<strong>${t}</strong><span>${s}</span></a>`).join('');
+      const user = Auth.isLoggedIn() ? Auth.getUser() : null;
+      if (user) { document.getElementById('t-email').value = user.email || ''; document.getElementById('c-email').value = user.email || ''; document.getElementById('c-name').value = user.name || ''; }
+
+      const result = (el, type, html) => { el.innerHTML = `<div class="notice notice-${type}">${UI.icon(type === 'danger' ? 'alert' : 'check', 18)}<div>${html}</div></div>`; };
+
+      document.getElementById('track-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        const out = document.getElementById('track-result');
+        const id = f.order.value.replace(/\D/g, '');
+        if (!id || !f.email.value.trim()) { result(out, 'danger', 'Enter the order number and the email.'); return; }
+        const btn = f.querySelector('button');
+        UI.setLoading(btn, true);
+        try {
+          const { order: o } = await API.track(id, f.email.value.trim());
+          out.innerHTML = `<div class="panel" style="background:var(--card)"><div class="row-between"><strong>Order #${o.order_id}</strong><div class="row">${UI.statusPill(o.status)}${UI.statusPill(o.payment_status)}</div></div>
+            <dl class="kv" style="margin-top:12px"><dt>Placed</dt><dd>${UI.date(o.order_date, true)}</dd><dt>Last update</dt><dd>${UI.date(o.updated_at, true)}</dd><dt>Delivery</dt><dd>${UI.esc(o.delivery_method || 'standard')}</dd><dt>Total</dt><dd>${UI.money(o.total_amount)}</dd></dl></div>`;
+        } catch (err) { result(out, 'danger', UI.esc(err.message)); }
+        UI.setLoading(btn, false);
+      });
+
+      const rb = document.getElementById('return-body');
+      if (!user) {
+        rb.innerHTML = '<a class="btn btn-outline" href="signin.html?next=help.html%23returns">Sign in to start a return</a>';
+      } else {
+        rb.innerHTML = `<div class="field"><label for="r-order">Order</label><select class="select" id="r-order" name="order_id"><option value="">Loading your orders…</option></select></div>
+          <div class="field"><label for="r-reason">Reason</label><select class="select" id="r-reason" name="reason">
+            <option>Item is damaged or defective</option><option>Wrong item delivered</option><option>Item does not match the description</option><option>No longer needed</option><option>Other</option></select></div>
+          <div class="field"><label for="r-details">Details</label><textarea class="textarea" id="r-details" name="details" maxlength="2000" placeholder="Describe the problem"></textarea></div>
+          <button class="btn btn-primary" type="submit">Submit return request</button><div id="return-result" style="margin-top:14px"></div>`;
+        API.orders().then(({ orders }) => {
+          const ok = orders.filter((o) => ['shipped', 'delivered'].includes(o.status));
+          document.getElementById('r-order').innerHTML = ok.length
+            ? ok.map((o) => `<option value="${o.order_id}">#${o.order_id} · ${UI.date(o.order_date)} · ${UI.money(o.total_amount)} (${o.status})</option>`).join('')
+            : '<option value="">No shipped or delivered orders</option>';
+        }).catch(() => { document.getElementById('r-order').innerHTML = '<option value="">Orders could not load</option>'; });
+        document.getElementById('returns').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const f = e.target;
+          const out = document.getElementById('return-result');
+          if (!f.order_id.value) { result(out, 'danger', 'Select a shipped or delivered order.'); return; }
+          const btn = f.querySelector('button[type="submit"]');
+          UI.setLoading(btn, true);
+          try { const r = await API.returnRequest({ order_id: f.order_id.value, reason: f.reason.value, details: f.details.value }); result(out, 'accent', `${UI.esc(r.message)} Reference: <strong>${UI.esc(r.reference)}</strong>`); f.details.value = ''; }
+          catch (err) { result(out, 'danger', UI.esc(err.message)); }
+          UI.setLoading(btn, false);
+        });
+      }
+
+      document.getElementById('contact').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        const out = document.getElementById('contact-result');
+        const body = { name: f.elements.name.value.trim(), email: f.email.value.trim(), subject: f.subject.value.trim(), message: f.message.value.trim() };
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) { result(out, 'danger', 'Enter a valid email.'); return; }
+        if (body.message.length < 10) { result(out, 'danger', 'Write a message of at least 10 characters.'); return; }
+        const btn = f.querySelector('button[type="submit"]');
+        UI.setLoading(btn, true);
+        try { const r = await API.contact(body); result(out, 'accent', `${UI.esc(r.message)} Reference: <strong>${UI.esc(r.reference)}</strong>`); f.message.value = ''; f.subject.value = ''; }
+        catch (err) { result(out, 'danger', UI.esc(err.message)); }
+        UI.setLoading(btn, false);
+      });
+    })();
+  </script>
+</body>
+</html>

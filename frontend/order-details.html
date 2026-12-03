@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order details · TECHNOVA</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div id="root"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/common.js"></script>
+
+  <script>
+    (async function () {
+      if (!Auth.requireAuth('Sign in to see your order')) return;
+      const root = document.getElementById('root');
+      const id = UI.param('id');
+      if (!id) { location.replace('account-orders.html'); return; }
+      async function render() {
+        root.innerHTML = UI.loading('Loading order…');
+        let order;
+        try { ({ order } = await API.order(id)); }
+        catch (err) { root.innerHTML = UI.emptyState('alert', 'Order could not load', err.message, '<a class="btn btn-outline" href="account-orders.html">My orders</a>'); return; }
+        const flow = ['pending', 'processing', 'shipped', 'delivered'];
+        const cancelled = ['cancelled', 'refunded'].includes(order.status);
+        const idx = flow.indexOf(order.status);
+        const steps = cancelled
+          ? [['Order placed', UI.date(order.order_date, true), true], [order.status === 'refunded' ? 'Refunded' : 'Cancelled', UI.date(order.updated_at, true), true]]
+          : [['Order placed', UI.date(order.order_date, true), true], ['Payment confirmed', order.verified_at ? UI.date(order.verified_at, true) : 'Waiting for payment', order.payment_status === 'paid'], ['Shipped', idx >= 2 ? UI.date(order.updated_at) : '', idx >= 2], ['Delivered', idx >= 3 ? UI.date(order.updated_at) : '', idx >= 3]];
+        const a = order.shipping_address || {};
+        const canPay = order.status === 'pending' && order.payment_status !== 'paid' && order.payment_status !== 'cancelled' && (!order.expires_at || new Date(order.expires_at) > new Date());
+        const canCancel = order.status === 'pending' && order.payment_status !== 'paid';
+        root.innerHTML = `
+          <nav class="crumbs"><a href="account-orders.html">My orders</a><span aria-hidden="true">/</span><span>Order #${order.order_id}</span></nav>
+          <div class="cat-hero"><div><span class="eyebrow">${UI.date(order.order_date, true)}</span><h1>Order #${order.order_id}</h1><div class="row">${UI.statusPill(order.status)}${UI.statusPill(order.payment_status)}</div></div>
+            <div class="row">${canPay ? '<a class="btn btn-primary" id="pay-again" href="checkout-review.html">Complete payment</a>' : ''}${canCancel ? '<button class="btn btn-danger" id="cancel-btn">Cancel order</button>' : ''}${order.payment_status === 'paid' && order.status === 'delivered' ? '<a class="btn btn-outline" href="help.html#returns">Request a return</a>' : ''}</div></div>
+          <div class="checkout-layout">
+            <div class="stack">
+              <div class="panel"><h2 class="panel-title">Items</h2>
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Total</th></tr></thead>
+                <tbody>${order.items.map((i) => `<tr><td><a class="link" href="product.html?id=${encodeURIComponent(i.product_id)}">${UI.esc(i.product_name)}</a><br><span class="mono muted">${UI.esc(i.product_id)}</span></td><td class="num">${i.quantity}</td><td class="num">${UI.money(i.unit_price)}</td><td class="num">${UI.money(i.total_price)}</td></tr>`).join('')}</tbody></table></div></div>
+              <div class="panel"><h2 class="panel-title">Payment</h2>
+                <dl class="kv"><dt>Gateway</dt><dd>Razorpay <span class="test-mode">Test Mode</span></dd><dt>Status</dt><dd>${UI.statusPill(order.gateway_status || order.payment_status)}</dd>
+                <dt>Method</dt><dd>${UI.esc(order.payment_method || '—')}</dd><dt>Razorpay order</dt><dd class="mono">${UI.esc(order.razorpay_order_id || '—')}</dd><dt>Payment id</dt><dd class="mono">${UI.esc(order.razorpay_payment_id || '—')}</dd>
+                <dt>Signature</dt><dd>${order.signature_verified ? 'Verified by server' : 'Not verified'}</dd>${order.failure_reason ? `<dt>Note</dt><dd>${UI.esc(order.failure_reason)}</dd>` : ''}</dl></div>
+            </div>
+            <aside class="stack">
+              <div class="panel"><h2 class="panel-title">Tracking</h2><div class="timeline">${steps.map(([t, d, done]) => `<div class="tl-step ${done ? 'done' : ''}"><span class="tl-dot">${done ? UI.icon('check', 14) : ''}</span><div><strong>${t}</strong><span>${d || ''}</span></div></div>`).join('')}</div></div>
+              <div class="panel"><h2 class="panel-title">Summary</h2>
+                <div class="summary-row"><span>Subtotal</span><span>${UI.money(order.subtotal)}</span></div>
+                <div class="summary-row"><span>Delivery (${UI.esc(order.delivery_method || 'standard')})</span><span>${Number(order.shipping_cost) ? UI.money(order.shipping_cost) : 'Free'}</span></div>
+                <div class="summary-row"><span>GST</span><span>Included</span></div>
+                <div class="summary-row total"><span>Total</span><span>${UI.money(order.total_amount)}</span></div>
+                ${a.line1 ? `<hr class="divider"><div class="address-box"><strong>${UI.esc(a.name)}</strong><br>${UI.esc(a.line1)}${a.line2 ? `, ${UI.esc(a.line2)}` : ''}<br>${UI.esc(a.city)}, ${UI.esc(a.state)} ${UI.esc(a.pincode)}<br>${UI.esc(a.phone || '')}</div>` : ''}
+              </div>
+            </aside>
+          </div>`;
+        const pay = document.getElementById('pay-again');
+        if (pay) pay.addEventListener('click', () => { try { sessionStorage.setItem('technova_checkout', JSON.stringify({ address: a, deliveryMethod: order.delivery_method, pendingOrderId: order.order_id })); } catch (e) { /* storage blocked */ } });
+        const cancel = document.getElementById('cancel-btn');
+        if (cancel) cancel.addEventListener('click', async () => {
+          UI.setLoading(cancel, true);
+          try { const r = await API.cancelOrder(order.order_id); UI.toast(r.message, 'success'); render(); }
+          catch (err) { UI.toast(err.message, 'error'); UI.setLoading(cancel, false); }
+        });
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

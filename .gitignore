@@ -1,0 +1,14 @@
+# Secrets: never commit. Copy backend/.env.example to backend/.env.
+backend/.env
+.env
+
+# Dependencies (npm install restores them)
+node_modules/
+
+# Old JSON customer store (migrate with: npm run migrate:json-customers)
+backend/data/registered_customers.json
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
